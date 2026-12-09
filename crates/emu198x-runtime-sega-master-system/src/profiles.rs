@@ -1,11 +1,11 @@
 //! Sega Master System profile catalogue.
 
 use crate::SmsRuntime;
+use emu198x_runtime_sega_master_system_class::{SmsHardware, SmsModel, SmsVariant};
 use emu198x_shell::{
     CapabilitySet, ClockDesc, ClockRate, Family, MachineId, MachineProfile, MediaKind, MediaSlot,
     ProfileId, Region, WritebackPolicy, known_capability,
 };
-use runtime_sega_master_system_class::{SmsHardware, SmsModel, SmsVariant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Model {
@@ -215,7 +215,7 @@ const NTSC_Z80_HZ: u64 = 3_579_545;
 /// and both divisors; the VDP takes master over ten, which is why
 /// `emu198x_sega_315_5124::PAL_DOT_CLOCK_HZ` is 1.5 times this.
 ///
-/// `machine-sega-master-system` has held this figure as `PAL_PSG_CLOCK_HZ`
+/// `emu198x-machine-sega-master-system` has held this figure as `PAL_PSG_CLOCK_HZ`
 /// since the PSG landed — the sound chip runs at the CPU rate — so the two
 /// constants disagreed inside one machine until #1088.
 const PAL_Z80_HZ: u64 = 3_546_893;

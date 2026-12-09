@@ -21,7 +21,7 @@ mod queries;
 mod runtime;
 mod snapshot;
 
-pub use common_sega_master_system::{FmUnit, SmsHardware, SmsVariant};
+pub use emu198x_common_sega_master_system::{FmUnit, SmsHardware, SmsVariant};
 pub use machine::Sms;
 pub use queries::SmsSessionQueryProvider;
 pub use runtime::{SmsModel, SmsRuntime};

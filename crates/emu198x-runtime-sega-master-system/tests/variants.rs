@@ -1,6 +1,6 @@
 //! Catalogue switches cold-boot the hardware while retaining cartridge SRAM.
+use emu198x_runtime_sega_master_system::{Model, SmsRuntime};
 use emu198x_shell::{FirmwareSet, HeadlessSession, MachineCore, MachineTime, ResetKind};
-use runtime_sega_master_system::{Model, SmsRuntime};
 
 #[test]
 fn every_model_round_trips_and_switches_to_its_actual_hardware() {

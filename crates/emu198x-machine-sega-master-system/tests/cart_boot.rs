@@ -7,7 +7,7 @@
 //!
 //! Run with:
 //! ```text
-//! cargo test --release -p machine-sega-master-system \
+//! cargo test --release -p emu198x-machine-sega-master-system \
 //!     --test cart_boot -- --ignored --nocapture
 //! ```
 //!
@@ -19,7 +19,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 
-use machine_sega_master_system::Sms;
+use emu198x_machine_sega_master_system::Sms;
 
 fn first_sms_cart(dir: &PathBuf) -> Option<PathBuf> {
     let entries = fs::read_dir(dir).ok()?;

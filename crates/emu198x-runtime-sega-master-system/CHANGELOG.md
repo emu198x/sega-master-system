@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-runtime-sega-master-system` name. Until now the crate was
+  `runtime-sega-master-system`, versioned with the Emu198x suite and unpublished.
+
 ### Added
 
 - Persist changed Master System cartridge SRAM beside the ROM as a 32 KB `.sav` file

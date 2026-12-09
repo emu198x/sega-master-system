@@ -1,7 +1,7 @@
 //! Fixed ownership and native boundaries agree with the unchanged chip cadence.
-use common_sega_master_system::{SmsHardware, SmsState, SmsVariant};
+use emu198x_common_sega_master_system::{SmsHardware, SmsState, SmsVariant};
+use emu198x_machine_sega_master_system_2_ntsc::Sms;
 use emu198x_zilog_z80::Z80Stepper;
-use machine_sega_master_system_2_ntsc::Sms;
 #[test]
 fn construction_and_legacy_binding_keep_this_physical_board() {
     let m = Sms::new(vec![0; 32768]);

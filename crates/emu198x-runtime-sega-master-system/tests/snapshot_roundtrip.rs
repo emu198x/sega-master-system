@@ -6,10 +6,10 @@
 //! the shared `MachineCore` surface, so it needs no firmware and runs on every
 //! push.
 
+use emu198x_runtime_sega_master_system::{Model, SmsRuntime, blank};
 use emu198x_shell::{
     HostIo, MachineCore, MachineTime, NullAudioSink, NullFrameSink, NullTraceSink,
 };
-use runtime_sega_master_system::{Model, SmsRuntime, blank};
 
 const MODEL: Model = Model::SmsNtsc;
 const WARMUP: u64 = 50_000;

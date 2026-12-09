@@ -1,5 +1,5 @@
+use emu198x_runtime_sega_game_gear::{Model, SmsRuntime};
 use emu198x_shell::{FamilyRuntime, FirmwareOverrides, MachineCore, build_variant};
-use runtime_sega_game_gear::{Model, SmsRuntime};
 #[test]
 fn catalogue_is_game_gear_only_and_needs_no_firmware() {
     assert_eq!(SmsRuntime::variant_ids(), &["game-gear"]);

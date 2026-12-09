@@ -1,9 +1,9 @@
 //! Original version-10 states and complete continued host output.
+use emu198x_runtime_sega_master_system_class::{SmsModel, SmsRuntime};
 use emu198x_shell::{
     AudioPacket, AudioSink, CapturedFrame, FramePacket, FrameSink, HostIo, MachineCore,
     MachineError, NullTraceSink,
 };
-use runtime_sega_master_system_class::{SmsModel, SmsRuntime};
 use std::{error::Error, path::Path};
 #[derive(Default)]
 struct Frames(Vec<CapturedFrame>);
@@ -138,8 +138,13 @@ pub fn exercise<M: SmsModel>(
     Ok(())
 }
 pub fn all(root: &Path, capture: bool) -> Result<(), Box<dyn Error>> {
-    for model in runtime_sega_master_system::Model::ALL {
+    for model in emu198x_runtime_sega_master_system::Model::ALL {
         exercise(model, false, root, capture)?;
     }
-    exercise(runtime_sega_game_gear::Model::GameGear, true, root, capture)
+    exercise(
+        emu198x_runtime_sega_game_gear::Model::GameGear,
+        true,
+        root,
+        capture,
+    )
 }

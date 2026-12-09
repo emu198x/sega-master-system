@@ -2,10 +2,10 @@
 //! has it built in, and any model can be fitted with an FM Sound Unit that
 //! survives cartridge changes and model swaps.
 
-use emu198x_shell::{FamilyRuntime, FirmwareSet, SessionQueryProvider};
-use runtime_sega_master_system::{
+use emu198x_runtime_sega_master_system::{
     FmUnit, Model, SmsRuntime, SmsSessionQueryProvider, blank, with_cartridge,
 };
+use emu198x_shell::{FamilyRuntime, FirmwareSet, SessionQueryProvider};
 
 fn query(rt: &SmsRuntime, path: &str) -> serde_json::Value {
     SmsSessionQueryProvider

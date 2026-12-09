@@ -13,7 +13,7 @@
 //! waits for line 10 of the active display, and writes 64 bytes from `$0000`
 //! with a fixed number of T-states between `OUT`s.
 
-use machine_sega_master_system::Sms;
+use emu198x_machine_sega_master_system::Sms;
 
 const WRITES: usize = 64;
 

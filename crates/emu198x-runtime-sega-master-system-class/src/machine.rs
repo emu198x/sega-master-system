@@ -1,18 +1,18 @@
 //! Family-owned dispatch among fixed Sega boards.
-use common_sega_master_system::{
+use emu198x_common_sega_master_system::{
     CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SmsHardware, SmsState, SmsVariant, Ym2413,
 };
+use emu198x_machine_sega_game_gear::Sms as GameGear;
+use emu198x_machine_sega_mark_iii::Sms as MarkIII;
+use emu198x_machine_sega_master_system::Sms as MasterSystemNtsc;
+use emu198x_machine_sega_master_system_1_ntsc::Sms as MasterSystem1Ntsc;
+use emu198x_machine_sega_master_system_1_pal::Sms as MasterSystem1Pal;
+use emu198x_machine_sega_master_system_2_ntsc::Sms as MasterSystem2Ntsc;
+use emu198x_machine_sega_master_system_2_pal::Sms as MasterSystem2Pal;
+use emu198x_machine_sega_master_system_japan::Sms as MasterSystemJapan;
+use emu198x_machine_sega_master_system_pal::Sms as MasterSystemPal;
 use emu198x_sega_315_5124::SegaVdp;
 use emu198x_zilog_z80::{Z80, Z80Stepper};
-use machine_sega_game_gear::Sms as GameGear;
-use machine_sega_mark_iii::Sms as MarkIII;
-use machine_sega_master_system::Sms as MasterSystemNtsc;
-use machine_sega_master_system_1_ntsc::Sms as MasterSystem1Ntsc;
-use machine_sega_master_system_1_pal::Sms as MasterSystem1Pal;
-use machine_sega_master_system_2_ntsc::Sms as MasterSystem2Ntsc;
-use machine_sega_master_system_2_pal::Sms as MasterSystem2Pal;
-use machine_sega_master_system_japan::Sms as MasterSystemJapan;
-use machine_sega_master_system_pal::Sms as MasterSystemPal;
 use serde::Serialize;
 use std::sync::mpsc::{Receiver, Sender};
 /// Physical board selected by the family catalogue.

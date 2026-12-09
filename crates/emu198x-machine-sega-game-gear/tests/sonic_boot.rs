@@ -4,8 +4,8 @@
 //! SHA-1 8923295c96b2e05da0a83a827fd709b033fc7332. The local input was also
 //! checked independently with SHA-256 (see the frozen-state README).
 //! No commercial data is committed. Set EMU198X_GG_SONIC_REV0_ROM and run
-//! `cargo test -p machine-sega-game-gear --test sonic_boot -- --ignored`.
-use machine_sega_game_gear::Sms;
+//! `cargo test -p emu198x-machine-sega-game-gear --test sonic_boot -- --ignored`.
+use emu198x_machine_sega_game_gear::Sms;
 use sha2::{Digest, Sha256};
 fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes)

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- First release under the `emu198x-machine-sega-master-system` name. Until now the crate was
+  `machine-sega-master-system`, versioned with the Emu198x suite and unpublished.
+
 ### Added
 
 - Expose cartridge SRAM import/export and dirty tracking for battery-save sidecars

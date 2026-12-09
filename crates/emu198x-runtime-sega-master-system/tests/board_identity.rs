@@ -1,6 +1,6 @@
 //! Envelope identity and embedded legacy execution state are validated atomically.
+use emu198x_runtime_sega_master_system_class::{SmsModel, SmsRuntime};
 use emu198x_shell::MachineCore;
-use runtime_sega_master_system_class::{SmsModel, SmsRuntime};
 fn fixture(id: &str) -> Vec<u8> {
     std::fs::read(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -14,12 +14,12 @@ fn check<M: SmsModel>(target: M) {
     r.restore(&initial).expect("own save");
     assert_eq!(r.machine().expect("machine").hardware(), target.hardware());
     assert_eq!(r.snapshot().expect("same bytes"), initial);
-    let sources = runtime_sega_master_system::Model::ALL
+    let sources = emu198x_runtime_sega_master_system::Model::ALL
         .into_iter()
         .map(|m| (m.model_id(), m.variant()))
         .chain(std::iter::once((
             "sega-game-gear",
-            runtime_sega_master_system_class::SmsVariant::GameGear,
+            emu198x_runtime_sega_master_system_class::SmsVariant::GameGear,
         )));
     for (id, variant) in sources {
         if id == target.model_id() {
@@ -41,8 +41,8 @@ fn check<M: SmsModel>(target: M) {
 }
 #[test]
 fn all_nine_saved_models_bind_and_wrong_boards_reject_atomically() {
-    for model in runtime_sega_master_system::Model::ALL {
+    for model in emu198x_runtime_sega_master_system::Model::ALL {
         check(model);
     }
-    check(runtime_sega_game_gear::Model::GameGear);
+    check(emu198x_runtime_sega_game_gear::Model::GameGear);
 }

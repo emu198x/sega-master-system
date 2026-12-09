@@ -1,6 +1,6 @@
 //! Early 315-5124 green tops out at 238 (the existing hardware DAC curve).
 //! Project-owned cartridge reaches the physical board's display path.
-use machine_sega_mark_iii::Sms;
+use emu198x_machine_sega_mark_iii::Sms;
 fn boot(rom: Vec<u8>) -> Sms {
     let mut m = Sms::new(rom);
     for _ in 0..5 {

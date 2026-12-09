@@ -4,8 +4,10 @@
 //! (grouped) plus leaves on the generic `query` surface. A small synthetic
 //! cartridge makes the machine debuggable without an external ROM.
 
+use emu198x_runtime_sega_master_system::{
+    Model, SmsRuntime, SmsSessionQueryProvider, with_cartridge,
+};
 use emu198x_shell::SessionQueryProvider;
-use runtime_sega_master_system::{Model, SmsRuntime, SmsSessionQueryProvider, with_cartridge};
 
 fn loaded() -> SmsRuntime {
     with_cartridge(Model::SmsNtsc, vec![0u8; 1024])

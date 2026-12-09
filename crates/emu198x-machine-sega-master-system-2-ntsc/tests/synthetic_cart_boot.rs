@@ -1,5 +1,5 @@
 //! Project-owned cartridge reaches the physical board's display path.
-use machine_sega_master_system_2_ntsc::Sms;
+use emu198x_machine_sega_master_system_2_ntsc::Sms;
 fn boot(rom: Vec<u8>) -> Sms {
     let mut m = Sms::new(rom);
     for _ in 0..5 {

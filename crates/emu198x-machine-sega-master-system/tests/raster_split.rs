@@ -15,7 +15,7 @@
 
 use std::path::PathBuf;
 
-use machine_sega_master_system::Sms;
+use emu198x_machine_sega_master_system::Sms;
 
 const GREEN: u32 = 0xFF00_FF00;
 const RED: u32 = 0xFFFF_0000;

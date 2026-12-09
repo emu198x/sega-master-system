@@ -1,11 +1,11 @@
 //! Sega Game Gear profile catalogue.
 
 use crate::SmsRuntime;
+use emu198x_runtime_sega_master_system_class::{SmsHardware, SmsModel, SmsVariant};
 use emu198x_shell::{
     CapabilitySet, ClockDesc, ClockRate, Family, MachineId, MachineProfile, MediaKind, MediaSlot,
     ProfileId, Region, WritebackPolicy, known_capability,
 };
-use runtime_sega_master_system_class::{SmsHardware, SmsModel, SmsVariant};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Model {
