@@ -1,0 +1,28 @@
+# sega-master-system
+
+The Sega Master System family: shared wiring, the Master System, Mark III and Game Gear boards, and the headless runtimes.
+
+| Crate | Registry |
+|---|---|
+| [`emu198x-common-sega-master-system`](crates/emu198x-common-sega-master-system) | [crates.io](https://crates.io/crates/emu198x-common-sega-master-system) |
+| [`emu198x-machine-sega-master-system`](crates/emu198x-machine-sega-master-system) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system) |
+| [`emu198x-machine-sega-master-system-pal`](crates/emu198x-machine-sega-master-system-pal) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-pal) |
+| [`emu198x-machine-sega-master-system-japan`](crates/emu198x-machine-sega-master-system-japan) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-japan) |
+| [`emu198x-machine-sega-master-system-1-ntsc`](crates/emu198x-machine-sega-master-system-1-ntsc) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-1-ntsc) |
+| [`emu198x-machine-sega-master-system-1-pal`](crates/emu198x-machine-sega-master-system-1-pal) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-1-pal) |
+| [`emu198x-machine-sega-master-system-2-ntsc`](crates/emu198x-machine-sega-master-system-2-ntsc) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-2-ntsc) |
+| [`emu198x-machine-sega-master-system-2-pal`](crates/emu198x-machine-sega-master-system-2-pal) | [crates.io](https://crates.io/crates/emu198x-machine-sega-master-system-2-pal) |
+| [`emu198x-machine-sega-mark-iii`](crates/emu198x-machine-sega-mark-iii) | [crates.io](https://crates.io/crates/emu198x-machine-sega-mark-iii) |
+| [`emu198x-machine-sega-game-gear`](crates/emu198x-machine-sega-game-gear) | [crates.io](https://crates.io/crates/emu198x-machine-sega-game-gear) |
+| [`emu198x-runtime-sega-master-system-class`](crates/emu198x-runtime-sega-master-system-class) | [crates.io](https://crates.io/crates/emu198x-runtime-sega-master-system-class) |
+| [`emu198x-runtime-sega-master-system`](crates/emu198x-runtime-sega-master-system) | [crates.io](https://crates.io/crates/emu198x-runtime-sega-master-system) |
+| [`emu198x-runtime-sega-game-gear`](crates/emu198x-runtime-sega-game-gear) | [crates.io](https://crates.io/crates/emu198x-runtime-sega-game-gear) |
+
+Part of [Emu198x](https://github.com/emu198x/emu198x), a family of
+cycle-accurate retro-computing emulators. Used by the Emu198x Master System and Game Gear binaries and the browser fleet.
+
+Each crate is versioned on its own and bumps only when it changes. Releases go
+through release-plz: merging its release pull request tags the crate and
+publishes it.
+
+Licensed GPL-2.0-or-later.
