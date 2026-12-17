@@ -5,14 +5,14 @@ edition.workspace = true
 # Published, and versioned on its own, since 2026-12-09, when its family
 # moved to its own repository
 # (decisions/workspace-shape.md, § Amendment 2026-11-02).
-version = "0.53.3"
+version = "0.53.4"
 license.workspace = true
 repository.workspace = true
 
 [dependencies]
 emu198x-shell = { workspace = true }
 emu198x-machine-sega-master-system = { path = "../emu198x-machine-sega-master-system", version = "0.53.0" }
-emu198x-runtime-sega-master-system-class = { path = "../emu198x-runtime-sega-master-system-class", version = "0.53.0" }
+emu198x-runtime-sega-master-system-class = { path = "../emu198x-runtime-sega-master-system-class", version = "0.53.4" }
 
 [dev-dependencies]
 serde_json = { workspace = true }
