@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.4](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-class-v0.53.3...emu198x-runtime-sega-master-system-class-v0.53.4) - 2026-12-17
+
+### Fixed
+
+- show the Game Gear's picture at 4:3, the shape of its screen
+
 ### Changed
 
 - First release under the `emu198x-runtime-sega-master-system-class` name. Until now the crate was
