@@ -179,4 +179,13 @@ mod tests {
     fn the_runtime_drives_the_game_gear_variant() {
         assert_eq!(Model::GameGear.variant(), SmsVariant::GameGear);
     }
+
+    /// The panel is 4:3 and shows 160x144, so a pixel is wider than it is tall.
+    /// The region says NTSC, which must not make it a television's 8:7.
+    #[test]
+    fn the_screen_is_four_by_three() {
+        use emu198x_shell::MachineCore;
+        let display = blank(Model::GameGear).display().expect("a display");
+        assert!((display.pixel_aspect_ratio(160, 144) - 1.2).abs() < 1e-6);
+    }
 }

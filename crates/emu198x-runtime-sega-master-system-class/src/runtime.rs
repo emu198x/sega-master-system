@@ -421,7 +421,10 @@ impl<M: SmsModel> MachineCore for SmsRuntime<M> {
 
     /// One runtime, two machines, two kinds of display. A Master System's
     /// VDP feeds a television and its dots are 8:7 on NTSC; the same silicon
-    /// in a Game Gear feeds a 160x144 LCD whose pixels are square.
+    /// in a Game Gear feeds an LCD. That panel is 4:3 (66 mm by 50 mm, measured)
+    /// and shows 160x144, so its pixels are 6:5 and `Display::Lcd`, which means
+    /// square ones, is wrong for it. `Display::Monitor` is the variant for a
+    /// screen that shows the whole picture and has a shape of its own.
     ///
     /// The Game Gear's profile still reports `Region::Ntsc`, which is true of
     /// its timing and says nothing about the panel — so this branches on the
@@ -429,7 +432,7 @@ impl<M: SmsModel> MachineCore for SmsRuntime<M> {
     /// `decisions/pixel-aspect-comes-from-the-raster.md`.
     fn display(&self) -> Option<Display> {
         match self.variant() {
-            SmsVariant::GameGear => Some(Display::Lcd),
+            SmsVariant::GameGear => Some(Display::Monitor { aspect: 4.0 / 3.0 }),
             _ => Display::television_for_region(
                 self.profile().region,
                 emu198x_sega_315_5124::PAL_DOT_CLOCK_HZ,
