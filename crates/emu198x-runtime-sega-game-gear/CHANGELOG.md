@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.0](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.53.4...emu198x-runtime-sega-game-gear-v0.54.0) - 2026-12-22
+
+### Added
+
+- [**breaking**] move the runtime to shell 0.45
+
 ## [0.53.4](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.53.3...emu198x-runtime-sega-game-gear-v0.53.4) - 2026-12-17
 
 ### Fixed
