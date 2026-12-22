@@ -10,7 +10,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-emu198x-shell = { workspace = true }
+emu198x-shell = "0.45.0"
 emu198x-machine-sega-master-system = { path = "../emu198x-machine-sega-master-system", version = "0.53.0" }
 emu198x-runtime-sega-master-system-class = { path = "../emu198x-runtime-sega-master-system-class", version = "0.53.4" }
 
