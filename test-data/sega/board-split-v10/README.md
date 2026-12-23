@@ -88,5 +88,11 @@ entire 160×144 ARGB32 little-endian output was hashed. SHA-256 identities:
 - Frame 1200: `b0eab2e156a7a6fab54d17fece4ebbd5c62077ba3b0812036640b96609399a1a`
 
 The public CI test is explicitly fixture-dependent; a missing cartridge does
-not establish commercial-game compatibility. Stereo #149/#220 and SMS
-compatibility mode #1932 remain separate accuracy work.
+not establish commercial-game compatibility. SMS
+compatibility mode #1932 remains separate accuracy work.
+
+`emu198x-machine-sega-game-gear/tests/ristar_stereo.rs` does the same for
+sound. It runs the first 20 seconds of TOSEC's "Ristar (1995)(Sega)" (524288
+bytes, CRC32 `efe65b3b`, SHA-1 `d0d950097471553b6a96dc9cf0fb14ddb3a7dda2`) and
+checks that its opening plays differently on the left and right. It shows that
+panning reaches the output, not that the levels match a real Game Gear.
