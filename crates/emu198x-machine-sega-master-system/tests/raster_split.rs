@@ -106,6 +106,31 @@ fn the_cartridge_paints_a_split_screen() {
     );
 }
 
+/// The border is the same colour as the backdrop beside it, so the change
+/// reaches both edges of the screen: the right on the split line, where the
+/// beam has yet to cross it, and the left from the line below.
+#[test]
+fn the_split_reaches_both_borders() {
+    let machine = frame_with_r10(63);
+    let (split, _) = split_of(&machine);
+    let width = machine.framebuffer_width();
+    let fb = machine.framebuffer();
+    for line in 0..192 {
+        let row = (BORDER_TOP + line) * width;
+        let expected = |changed: bool| if changed { RED } else { GREEN };
+        assert_eq!(
+            fb[row as usize],
+            expected(line > split),
+            "left, line {line}"
+        );
+        assert_eq!(
+            fb[(row + width - 1) as usize],
+            expected(line >= split),
+            "right, line {line}"
+        );
+    }
+}
+
 /// The split lands on the line after the counter underflows, and a reload of
 /// `n` underflows on line `n`. So the edge is on `n + 1`, and moving the
 /// reload moves the edge by exactly as much.
