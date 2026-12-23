@@ -1,6 +1,7 @@
 //! Fixed physical ownership over the unchanged legacy Sega state.
 use crate::{
-    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SegaVdp, SmsState, SmsVariant, Ym2413, Z80,
+    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SegaVdp, SmsState, SmsVariant, StereoMix,
+    Ym2413, Z80,
 };
 use serde::Serialize;
 use std::sync::mpsc::{Receiver, Sender};
@@ -49,10 +50,11 @@ impl<B: SmsBoard> SmsCore<B> {
         }
     }
     /// Bind a legacy payload after validating its existing execution variant.
-    pub fn from_state(state: SmsState) -> Result<Self, String> {
+    pub fn from_state(mut state: SmsState) -> Result<Self, String> {
         if state.variant() != B::VARIANT {
             return Err("snapshot execution variant belongs to another Sega board".into());
         }
+        state.enable_stereo();
         Ok(Self {
             state,
             board: std::marker::PhantomData,
@@ -117,6 +119,18 @@ impl<B: SmsBoard> SmsCore<B> {
     /// Delegate to this board's original hardware state.
     pub fn take_audio_buffer(&mut self) -> Vec<f32> {
         self.state.take_audio_buffer()
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn take_stereo_audio_buffer(&mut self) -> Option<Vec<f32>> {
+        self.state.take_stereo_audio_buffer()
+    }
+    /// Delegate to this board's original hardware state.
+    pub const fn stereo_mix(&self) -> Option<&StereoMix> {
+        self.state.stereo_mix()
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn restore_stereo_mix(&mut self, mix: StereoMix) {
+        self.state.restore_stereo_mix(mix)
     }
     /// Delegate to this board's original hardware state.
     pub fn set_port_dc(&mut self, value: u8) {

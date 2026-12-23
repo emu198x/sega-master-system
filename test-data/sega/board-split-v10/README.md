@@ -2,8 +2,9 @@
 
 Captured from the unmodified machine/runtime at `796fde9e0` before the
 ownership split, with the committed project-owned synthetic cartridges.
-No commercial game or firmware is included. The reproducible recipe is
-`emu198x-runtime-sega-master-system/examples/board_baseline.rs`.
+No commercial game or firmware is included. The recipe was
+`emu198x-runtime-sega-master-system/examples/board_baseline.rs`, last present
+at `de2595f`.
 
 Each existing model has its original complete runtime save, the save after
 three actual native boundaries, every emitted frame (dimensions, format,
@@ -24,6 +25,11 @@ original files, and still match.
 They were captured once more for 0.1.3, which draws the border as the beam
 crosses it. A state now carries the top border already scanned for the next
 frame, so each television model's grew; the Game Gear has no border.
+
+Version 11 saves the Game Gear's stereo, so nothing writes version 10 any more
+and these files are now fixed. They show that version-10 states still load and
+carry on: every frame and audio sample has to match. The cartridge pans its one
+tone to the left, so the Game Gear's left side has to match the mono recording.
 
 - `sega-game-gear.after.state`: SHA-256 `5b12172426f0b2923bab809753c06632e92b1b23acfd054ffb5097ecb92c5e3e`
 - `sega-game-gear.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`

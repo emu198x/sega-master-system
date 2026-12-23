@@ -10,10 +10,13 @@ fn fixture(id: &str) -> Vec<u8> {
 }
 fn check<M: SmsModel>(target: M) {
     let mut r = SmsRuntime::blank(target);
-    let initial = fixture(target.model_id());
-    r.restore(&initial).expect("own save");
+    let original = fixture(target.model_id());
+    r.restore(&original).expect("own save");
     assert_eq!(r.machine().expect("machine").hardware(), target.hardware());
-    assert_eq!(r.snapshot().expect("same bytes"), initial);
+    // Version 11 holds everything version 10 did, then the stereo mix.
+    let initial = r.snapshot().expect("saves");
+    assert_eq!(initial[0], 11);
+    assert_eq!(initial[1..original.len()], original[1..]);
     let sources = emu198x_runtime_sega_master_system::Model::ALL
         .into_iter()
         .map(|m| (m.model_id(), m.variant()))

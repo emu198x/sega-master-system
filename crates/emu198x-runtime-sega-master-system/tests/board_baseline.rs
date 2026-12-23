@@ -6,7 +6,6 @@ fn original_version_10_boards_continue_identically() {
     baseline::all(
         &std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("../../test-data/sega/board-split-v10"),
-        false,
     )
     .expect("original state and full output");
 }

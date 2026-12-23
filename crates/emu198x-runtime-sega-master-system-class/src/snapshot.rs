@@ -7,13 +7,15 @@
 //! decode.
 
 use crate::Sms;
-use emu198x_common_sega_master_system::SmsState;
+use emu198x_common_sega_master_system::{SmsState, StereoMix};
 use emu198x_shell::{MachineCore, MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 
 use crate::runtime::{SmsModel, SmsRuntime};
 
-/// Version 10 adds the YM2413 FM hardware (#213): the Japanese Master
+/// Version 11 adds the Game Gear's stereo mix (#149), after everything version
+/// 10 holds. Version 10 still loads: its Game Gears carry on from the mono mix.
+/// Version 10 added the YM2413 FM hardware (#213): the Japanese Master
 /// System's built-in chip, or a fitted FM Sound Unit, with its audio control
 /// register and resampler. Version 9 added the cartridge's mapper (#214): a Codemasters cartridge
 /// pages through different addresses from a Sega one. Version 8 added the
@@ -22,20 +24,22 @@ use crate::runtime::{SmsModel, SmsRuntime};
 /// lose the write. Version 7 added the cartridge SRAM writeback state.
 /// Earlier snapshots cannot reconstruct these, so the version check rejects
 /// them instead of silently restoring an incomplete machine.
-const SNAPSHOT_VERSION: u16 = 10;
+const SNAPSHOT_VERSION: u16 = 11;
+const OLDEST_VERSION: u16 = 10;
 
 /// Borrowing envelope used during encode — avoids cloning the live machine.
 #[derive(Serialize)]
-struct SmsRuntimeSnapshotRefV9<'a> {
+struct SmsRuntimeSnapshotRef<'a> {
     version: u16,
     time: u64,
     model_id: &'a str,
     machine: Option<&'a Sms>,
+    stereo: Option<&'a StereoMix>,
 }
 
-/// Owning envelope used during decode.
+/// Owning envelope used during decode: the part versions 10 and 11 share.
 #[derive(Deserialize)]
-struct SmsRuntimeSnapshotV9 {
+struct SmsRuntimeSnapshotV10 {
     version: u16,
     time: u64,
     model_id: String,
@@ -43,11 +47,12 @@ struct SmsRuntimeSnapshotV9 {
 }
 
 pub(crate) fn encode<M: SmsModel>(runtime: &SmsRuntime<M>) -> Result<Vec<u8>, MachineError> {
-    let snapshot = SmsRuntimeSnapshotRefV9 {
+    let snapshot = SmsRuntimeSnapshotRef {
         version: SNAPSHOT_VERSION,
         time: runtime.time().get(),
         model_id: runtime.model_id(),
         machine: runtime.machine(),
+        stereo: runtime.machine().and_then(Sms::stereo_mix),
     };
     postcard::to_allocvec(&snapshot).map_err(|reason| MachineError::InvalidSnapshot {
         reason: format!("encode failed: {reason}"),
@@ -63,16 +68,24 @@ pub(crate) fn decode<M: SmsModel>(
             reason: format!("decode failed: {reason}"),
         }
     })?;
-    if version != SNAPSHOT_VERSION {
+    if !(OLDEST_VERSION..=SNAPSHOT_VERSION).contains(&version) {
         return Err(MachineError::InvalidSnapshot {
-            reason: format!("unsupported snapshot version {version}; expected {SNAPSHOT_VERSION}"),
+            reason: format!(
+                "unsupported snapshot version {version}; expected {OLDEST_VERSION} to {SNAPSHOT_VERSION}"
+            ),
         });
     }
-    let snapshot: SmsRuntimeSnapshotV9 =
-        postcard::from_bytes(bytes).map_err(|reason| MachineError::InvalidSnapshot {
-            reason: format!("decode failed: {reason}"),
-        })?;
-    debug_assert_eq!(snapshot.version, SNAPSHOT_VERSION);
+    let invalid = |reason| MachineError::InvalidSnapshot {
+        reason: format!("decode failed: {reason}"),
+    };
+    let (snapshot, rest) =
+        postcard::take_from_bytes::<SmsRuntimeSnapshotV10>(bytes).map_err(invalid)?;
+    debug_assert_eq!(snapshot.version, version);
+    let stereo = if version == OLDEST_VERSION {
+        None
+    } else {
+        postcard::from_bytes::<Option<StereoMix>>(rest).map_err(invalid)?
+    };
     if snapshot.model_id != runtime.model_id() {
         return Err(MachineError::InvalidSnapshot {
             reason: format!(
@@ -89,6 +102,9 @@ pub(crate) fn decode<M: SmsModel>(
         .map_err(|reason| MachineError::InvalidSnapshot { reason })?;
     if let Some(machine) = &mut machine {
         machine.cpu_mut().rehydrate_walker_sequence();
+        if let Some(stereo) = stereo {
+            machine.restore_stereo_mix(stereo);
+        }
     }
     runtime.set_time(MachineTime::new(snapshot.time));
     runtime.set_machine(machine);

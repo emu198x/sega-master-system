@@ -27,7 +27,3 @@ emu198x-zilog-z80 = "0.9.0"
 
 [lints]
 workspace = true
-
-[[example]]
-name = "master_system_board_baseline"
-path = "examples/board_baseline.rs"

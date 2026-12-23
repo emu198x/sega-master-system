@@ -1,4 +1,5 @@
-//! Original version-10 states and complete continued host output.
+//! Original version-10 states still load, and carry on with the frames and audio
+//! that version recorded.
 use emu198x_runtime_sega_master_system_class::{SmsModel, SmsRuntime};
 use emu198x_shell::{
     AudioPacket, AudioSink, CapturedFrame, FramePacket, FrameSink, HostIo, MachineCore,
@@ -14,11 +15,16 @@ impl FrameSink for Frames {
     }
 }
 #[derive(Default)]
-struct Audio(Vec<u8>);
+struct Audio {
+    bits: Vec<u8>,
+    /// Only the Game Gear has one.
+    right: Vec<f32>,
+}
 impl AudioSink for Audio {
     fn push_audio(&mut self, p: AudioPacket<'_>) -> Result<(), MachineError> {
-        for s in p.samples {
-            self.0.extend(s.to_bits().to_le_bytes());
+        for frame in p.samples.chunks_exact(p.channels.into()) {
+            self.bits.extend(frame[0].to_bits().to_le_bytes());
+            self.right.extend(&frame[1..]);
         }
         Ok(())
     }
@@ -57,7 +63,8 @@ fn cartridge(gg: bool) -> Vec<u8> {
     code.truncate(32768);
     code
 }
-type Continuation = (Vec<u8>, Vec<u8>, Vec<u8>);
+/// Every frame, and the audio.
+type Continuation = (Vec<u8>, Audio);
 fn continued<M: SmsModel>(r: &mut SmsRuntime<M>) -> Result<Continuation, Box<dyn Error>> {
     let mut frames = Frames::default();
     let mut audio = Audio::default();
@@ -76,15 +83,10 @@ fn continued<M: SmsModel>(r: &mut SmsRuntime<M>) -> Result<Continuation, Box<dyn
         );
     }
     assert_eq!(frames.0.len(), 3);
-    assert!(!audio.0.is_empty());
-    Ok((r.snapshot()?, postcard::to_allocvec(&frames.0)?, audio.0))
+    assert!(!audio.bits.is_empty());
+    Ok((postcard::to_allocvec(&frames.0)?, audio))
 }
-pub fn exercise<M: SmsModel>(
-    model: M,
-    gg: bool,
-    root: &Path,
-    capture: bool,
-) -> Result<(), Box<dyn Error>> {
+fn exercise<M: SmsModel>(model: M, gg: bool, root: &Path) -> Result<(), Box<dyn Error>> {
     let id = model.model_id();
     let mut r = SmsRuntime::new(model, cartridge(gg));
     let _ = continued(&mut r)?;
@@ -104,47 +106,49 @@ pub fn exercise<M: SmsModel>(
     // Drain prior host output before the snapshot; never count it twice.
     let _ = m.take_audio_buffer();
     let initial = r.snapshot()?;
-    let files = ["state", "after.state", "frames", "audio"];
-    let (after, frames, audio) = continued(&mut r)?;
-    let values = [initial.clone(), after, frames, audio];
-    if capture {
-        for (suffix, value) in files.into_iter().zip(&values) {
-            std::fs::write(root.join(format!("{id}.{suffix}")), value)?;
-        }
-    } else {
-        for (suffix, value) in files.into_iter().zip(&values) {
-            assert_eq!(
-                *value,
-                std::fs::read(root.join(format!("{id}.{suffix}")))?,
-                "{id}.{suffix}"
-            );
+    let file = |suffix| std::fs::read(root.join(format!("{id}.{suffix}")));
+    let restore = |bytes: &[u8]| -> Result<SmsRuntime<M>, MachineError> {
+        let mut runtime = SmsRuntime::blank(model);
+        runtime.restore(bytes)?;
+        Ok(runtime)
+    };
+
+    let mut current = restore(&initial)?;
+    assert_eq!(current.snapshot()?, initial, "{id}: live bytes");
+    let mut original = restore(&file("state")?)?;
+    let runs = [
+        ("live", &mut r),
+        ("restored", &mut current),
+        ("v10", &mut original),
+    ];
+    for (name, runtime) in runs {
+        let (frames, audio) = continued(runtime)?;
+        assert!(frames == file("frames")?, "{id}: {name} frames differ");
+        // The cartridge pans its one tone left, so a Game Gear's left side is
+        // what version 10 recorded in mono.
+        assert!(audio.bits == file("audio")?, "{id}: {name} audio differs");
+        assert_eq!(!audio.right.is_empty(), gg, "{id}: {name} stereo");
+        if gg && name != "v10" {
+            assert!(audio.right.iter().all(|&s| s.abs() < 0.01), "{id}: {name}");
         }
     }
-    let mut restored = SmsRuntime::blank(model);
-    restored.restore(&initial)?;
-    assert_eq!(restored.snapshot()?, initial, "original live bytes");
-    let (after, frames, audio) = continued(&mut restored)?;
-    for (suffix, value) in ["after.state", "frames", "audio"]
-        .into_iter()
-        .zip([after, frames, audio])
-    {
-        let expected = std::fs::read(root.join(format!("{id}.{suffix}")))?;
+
+    // The version-10 state from after those frames leads to the same place.
+    // It has no record of the Game Gear's right side.
+    if !gg {
+        let mut after = restore(&file("after.state")?)?;
+        continued(&mut after)?;
+        continued(&mut r)?;
         assert!(
-            value == expected,
-            "{id}.{suffix} differs at {:?}",
-            value.iter().zip(&expected).position(|(a, b)| a != b)
+            after.snapshot()? == r.snapshot()?,
+            "{id}: later state differs"
         );
     }
     Ok(())
 }
-pub fn all(root: &Path, capture: bool) -> Result<(), Box<dyn Error>> {
+pub fn all(root: &Path) -> Result<(), Box<dyn Error>> {
     for model in emu198x_runtime_sega_master_system::Model::ALL {
-        exercise(model, false, root, capture)?;
+        exercise(model, false, root)?;
     }
-    exercise(
-        emu198x_runtime_sega_game_gear::Model::GameGear,
-        true,
-        root,
-        capture,
-    )
+    exercise(emu198x_runtime_sega_game_gear::Model::GameGear, true, root)
 }
