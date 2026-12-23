@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.6](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-mark-iii-v0.53.5...emu198x-machine-sega-mark-iii-v0.53.6) - 2026-12-23
+
+### Fixed
+
+- show border colour changes as the beam reaches them
+
 ## [0.53.5](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-mark-iii-v0.53.4...emu198x-machine-sega-mark-iii-v0.53.5) - 2026-12-23
 
 ### Fixed

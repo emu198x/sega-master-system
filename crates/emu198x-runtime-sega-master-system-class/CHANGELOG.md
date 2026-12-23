@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.3](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-class-v0.54.2...emu198x-runtime-sega-master-system-class-v0.54.3) - 2026-12-23
+
+### Fixed
+
+- show border colour changes as the beam reaches them
+
 ## [0.54.2](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-class-v0.54.1...emu198x-runtime-sega-master-system-class-v0.54.2) - 2026-12-23
 
 ### Fixed
