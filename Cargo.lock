@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-game-gear"
-version = "0.54.4"
+version = "0.54.5"
 dependencies = [
  "emu198x-machine-sega-master-system",
  "emu198x-runtime-sega-master-system-class",
@@ -346,7 +346,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-master-system"
-version = "0.54.4"
+version = "0.54.5"
 dependencies = [
  "emu198x-machine-sega-master-system",
  "emu198x-runtime-sega-game-gear",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-master-system-class"
-version = "0.54.4"
+version = "0.54.5"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-machine-sega-game-gear",

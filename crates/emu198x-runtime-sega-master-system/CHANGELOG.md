@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.5](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-v0.54.4...emu198x-runtime-sega-master-system-v0.54.5) - 2026-12-23
+
+### Dependencies
+
+- updated the following local packages: emu198x-runtime-sega-master-system-class
+
 ## [0.54.4](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-v0.54.3...emu198x-runtime-sega-master-system-v0.54.4) - 2026-12-23
 
 ### Added
