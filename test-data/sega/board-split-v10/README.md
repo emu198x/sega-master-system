@@ -15,42 +15,48 @@ audio is drained before capture. The legacy seven-value execution enum and
 nine model IDs are preserved independently. Replay checks original live
 construction and restoration against these files.
 
-- `sega-game-gear.after.state`: SHA-256 `a18eb182bd0690d5e9d2491785d913361cda6054b4c77f1debaf0a4e77a0c61d`
+The states were captured again when `emu198x-sega-315-5124` 0.1.2 began to
+draw background colour zero from its own palette, because the cartridges now
+set that colour too. Each differs from the original in 33 to 37 bytes, for the
+longer program and the extra palette entry. The frames and audio are still the
+original files, and still match.
+
+- `sega-game-gear.after.state`: SHA-256 `5b12172426f0b2923bab809753c06632e92b1b23acfd054ffb5097ecb92c5e3e`
 - `sega-game-gear.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`
 - `sega-game-gear.frames`: SHA-256 `9f54843f7c8429f996364aafd451260af1b1e53f721ece7c80058315873e5838`
-- `sega-game-gear.state`: SHA-256 `b3a27aab6a85939480ed4c9380aba3573ba42bda02458824a02d2f4c6e7f94ad`
-- `sega-mark-iii.after.state`: SHA-256 `f3255aa9dbf46b26dd844b3f4bae034884d80ed295f065a578fd2cb19566872d`
+- `sega-game-gear.state`: SHA-256 `a03a82651c2cf43257f1a935c306d2b0dd9cfab3f2d4aee35ed8cc7be2078cf4`
+- `sega-mark-iii.after.state`: SHA-256 `871ae4b57ad5e5a04c5977f859a8c0b8e1bbbedf55432931ac159e8a509f8424`
 - `sega-mark-iii.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`
 - `sega-mark-iii.frames`: SHA-256 `63a071bd6e6263d4b8732785dc087a2b9ee091f8aa882cff2c889b036ed4c90d`
-- `sega-mark-iii.state`: SHA-256 `a89df908aed53a9fe227d0c4050bbcdf96b029b3d38a6a2d13412525e0e9c574`
-- `sega-master-system-1-ntsc.after.state`: SHA-256 `f72591445a5a3dfdd2c6a600c0ef86fa021c121346cf8aafbf9c23a6246c6508`
+- `sega-mark-iii.state`: SHA-256 `33d190d0b00847b5e13144171710367fe4b61988d691b9212815bed3ca1a12af`
+- `sega-master-system-1-ntsc.after.state`: SHA-256 `7d3b4b0c0e6aa2a392772a4f02e4dea61b4270678fd2c833944a5e42062165f1`
 - `sega-master-system-1-ntsc.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`
 - `sega-master-system-1-ntsc.frames`: SHA-256 `63a071bd6e6263d4b8732785dc087a2b9ee091f8aa882cff2c889b036ed4c90d`
-- `sega-master-system-1-ntsc.state`: SHA-256 `c87a757638b6f2c6d60d4ce43e0dcb9dcebf84a32f0ed683b6291f816bb223d6`
-- `sega-master-system-1-pal.after.state`: SHA-256 `7170118986c86042ee9ccd5716edf27a4f9693dc4fc00c64799f0653c6125d65`
+- `sega-master-system-1-ntsc.state`: SHA-256 `8cd9ccfb519fff99172e229a39201cd649d80042c0e709d3a8265113ede98737`
+- `sega-master-system-1-pal.after.state`: SHA-256 `2a8dc383db30b6e21c2e33e701fd941a3cf37ee0335d1dc188ea24814de98fa6`
 - `sega-master-system-1-pal.audio`: SHA-256 `56812e0358ed4b494849883b0f466e1fa6cd74800ac5826ef6565cae9a7b12e5`
 - `sega-master-system-1-pal.frames`: SHA-256 `2f72550709c0635f58616ed7ae9f0c1b6a8cf5fabb55fc3a248cf48706ebdd74`
-- `sega-master-system-1-pal.state`: SHA-256 `f10ed74b29c9753b0a999a544b26054ec9dbdfb71c31b7b889ac1b03b466eb53`
-- `sega-master-system-2-ntsc.after.state`: SHA-256 `1a6f73989ba34b4152a332fc99e6e9942dcfcdb643cbfd1aefd171a9771fabe6`
+- `sega-master-system-1-pal.state`: SHA-256 `2f118632019177a0272645ebd0046fc86c98f458b55f9eec5c4b5c6af3c533c9`
+- `sega-master-system-2-ntsc.after.state`: SHA-256 `dc0fb545def0a7e83f4e5e55572c6a7a4f7753dc7458d10def3eba00f36471ea`
 - `sega-master-system-2-ntsc.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`
 - `sega-master-system-2-ntsc.frames`: SHA-256 `c8d58a4e7ab2b293ebe563d326a88a2007a6b9321926d9b09804ea7f8ac4e351`
-- `sega-master-system-2-ntsc.state`: SHA-256 `4eb7dd79b9799e5e0b9bb21db7105d8cbca7678ace0252e1a49d7453da235857`
-- `sega-master-system-2-pal.after.state`: SHA-256 `2feaf9be7c16ce98def9cfc4ec550f0949595478d4493448ce0fc9c37bd8c637`
+- `sega-master-system-2-ntsc.state`: SHA-256 `35b5fb9c2462c924ec43881401c1b7e7157c4fd82b48c041dbb4f5f8724e2f7e`
+- `sega-master-system-2-pal.after.state`: SHA-256 `da81a6035012ac1e202a20990c545f8821f3832bf1d875b41685da9a4f3ef993`
 - `sega-master-system-2-pal.audio`: SHA-256 `56812e0358ed4b494849883b0f466e1fa6cd74800ac5826ef6565cae9a7b12e5`
 - `sega-master-system-2-pal.frames`: SHA-256 `54e6e7aefe20a5f344cfec36389139ae98946017b86286dfe8a009c32943a668`
-- `sega-master-system-2-pal.state`: SHA-256 `b1ab1cb10ee1da71da5cf28b27e2a25163fe5a8ccaa65e4ad32ba545e7f70703`
-- `sega-master-system-japan-ntsc.after.state`: SHA-256 `219beb9d2c03d5a58606752fade8ad6b4f5d00dcfc2e9b8094ae6ad0f83770c2`
+- `sega-master-system-2-pal.state`: SHA-256 `88cd06598c87c1e1879b8197e9090db6304e522ba903154005cd04bc02dbdfda`
+- `sega-master-system-japan-ntsc.after.state`: SHA-256 `365c4fbdeb127808cc0ed0d1ebb2a3ce2808b09c4a2689882453b71a58c22116`
 - `sega-master-system-japan-ntsc.audio`: SHA-256 `ab0985dcc6461a4fafee93d658299ba876ec7c4c146103e90952fb5705727916`
 - `sega-master-system-japan-ntsc.frames`: SHA-256 `c8d58a4e7ab2b293ebe563d326a88a2007a6b9321926d9b09804ea7f8ac4e351`
-- `sega-master-system-japan-ntsc.state`: SHA-256 `c8166e68b2cbc9c397414e431626811431ee72cd6d7748538ab900c4871af2c0`
-- `sega-master-system-ntsc.after.state`: SHA-256 `832d7d12c3c9309d120d918897a96b3ad48ee15c76818f401246969fdb20ccd0`
+- `sega-master-system-japan-ntsc.state`: SHA-256 `9383737e2ca87cb8134bc3166003287dcc1e0c959962fe98d83f31997c0dab19`
+- `sega-master-system-ntsc.after.state`: SHA-256 `812ac6a50a4d418140ea1e8f7eb6ae80e307ca17d58f712d9c80671d7c82a4b6`
 - `sega-master-system-ntsc.audio`: SHA-256 `9bc462a0f8b1f43cc99e82b3aa5e5ad532b71e2efb0b5d06bcc9715d0a2c0eb0`
 - `sega-master-system-ntsc.frames`: SHA-256 `c8d58a4e7ab2b293ebe563d326a88a2007a6b9321926d9b09804ea7f8ac4e351`
-- `sega-master-system-ntsc.state`: SHA-256 `cfad314b164e610d1a80e9ed6937326649b23a511c5f4c459e9757be1737ebee`
-- `sega-master-system-pal.after.state`: SHA-256 `d7930be7b6b22beec2fc8ce8c22230720fd614d52cec5186662a7a7dfa5e4f97`
+- `sega-master-system-ntsc.state`: SHA-256 `6be1a3086309aed1d9230e75da4d5445ea5e4f6fff0fb204cabe59ec2f7ed615`
+- `sega-master-system-pal.after.state`: SHA-256 `a1e8d274f46b7732f71877aeff4300ffb01ea76bdc187d959a6d951fc2ec574c`
 - `sega-master-system-pal.audio`: SHA-256 `56812e0358ed4b494849883b0f466e1fa6cd74800ac5826ef6565cae9a7b12e5`
 - `sega-master-system-pal.frames`: SHA-256 `54e6e7aefe20a5f344cfec36389139ae98946017b86286dfe8a009c32943a668`
-- `sega-master-system-pal.state`: SHA-256 `77c0cf5f38efa1f8db8f5cf5708fa9f293ecc19916345a995b1d7d754402e399`
+- `sega-master-system-pal.state`: SHA-256 `f2c4dc6b716e6bc93ad0f8e7693d457279e5a091154e0cf221d17e31d53ea5fa`
 
 ## External Game Gear check
 
