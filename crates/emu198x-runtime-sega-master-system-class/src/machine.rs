@@ -1,6 +1,7 @@
 //! Family-owned dispatch among fixed Sega boards.
 use emu198x_common_sega_master_system::{
-    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SmsHardware, SmsState, SmsVariant, Ym2413,
+    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SmsHardware, SmsState, SmsVariant,
+    StereoMix, Ym2413,
 };
 use emu198x_machine_sega_game_gear::Sms as GameGear;
 use emu198x_machine_sega_mark_iii::Sms as MarkIII;
@@ -144,6 +145,18 @@ impl Sms {
     /// Delegate to the active concrete board.
     pub fn take_audio_buffer(&mut self) -> Vec<f32> {
         dispatch!(self,m=>m.take_audio_buffer())
+    }
+    /// Delegate to the active concrete board.
+    pub fn take_stereo_audio_buffer(&mut self) -> Option<Vec<f32>> {
+        dispatch!(self,m=>m.take_stereo_audio_buffer())
+    }
+    /// Delegate to the active concrete board.
+    pub const fn stereo_mix(&self) -> Option<&StereoMix> {
+        dispatch!(self,m=>m.stereo_mix())
+    }
+    /// Delegate to the active concrete board.
+    pub fn restore_stereo_mix(&mut self, mix: StereoMix) {
+        dispatch!(self,m=>m.restore_stereo_mix(mix))
     }
     /// Delegate to the active concrete board.
     pub fn set_port_dc(&mut self, value: u8) {

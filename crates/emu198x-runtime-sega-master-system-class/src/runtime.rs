@@ -321,15 +321,15 @@ impl<M: SmsModel> SmsRuntime<M> {
                 })?;
             }
 
-            let audio = self
-                .machine
-                .as_mut()
-                .expect("machine checked above")
-                .take_audio_buffer();
+            let machine = self.machine.as_mut().expect("machine checked above");
+            let (channels, audio) = match machine.take_stereo_audio_buffer() {
+                Some(stereo) => (2, stereo),
+                None => (1, machine.take_audio_buffer()),
+            };
             host.audio_sink.push_audio(AudioPacket {
                 timestamp: self.time,
                 sample_rate: AUDIO_SAMPLE_RATE,
-                channels: 1,
+                channels,
                 samples: &audio,
             })?;
             if one_frame {

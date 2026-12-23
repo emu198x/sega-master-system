@@ -85,6 +85,7 @@ pub use fm::FmUnit;
 use fm::FmSound;
 
 use emu198x_sega_315_5124::{SegaVdp, VdpRegion, VdpVariant};
+pub use emu198x_ti_sn76489::StereoMix;
 use emu198x_ti_sn76489::{NoiseLfsr, Sn76489};
 use emu198x_z80_cadence::Z80Machine;
 use emu198x_zilog_z80::{BusOp, Z80};
@@ -354,7 +355,7 @@ impl SmsState {
         } else {
             MEMORY_CONTROL_WITH_BIOS
         };
-        Self {
+        let mut state = Self {
             cpu: Z80::new(),
             vdp,
             psg: Sn76489::new(variant.psg_clock_hz(), NoiseLfsr::Sega16),
@@ -393,6 +394,15 @@ impl SmsState {
             virtual_uart_tx: None,
             virtual_uart_rx: None,
             virtual_uart_pending: None,
+        };
+        state.enable_stereo();
+        state
+    }
+
+    /// Give a Game Gear its stereo output, which the saved form leaves out.
+    fn enable_stereo(&mut self) {
+        if self.variant.is_game_gear() {
+            self.psg.enable_stereo();
         }
     }
 
@@ -896,6 +906,28 @@ impl SmsState {
         match &mut self.fm {
             Some(fm) => fm.mix(psg),
             None => psg,
+        }
+    }
+
+    /// Take the accumulated audio as left and right pairs, panned by port
+    /// `$06`. Only a Game Gear has this; any other machine gives `None` and
+    /// keeps its mono buffer, as does a Game Gear with an FM unit fitted.
+    pub fn take_stereo_audio_buffer(&mut self) -> Option<Vec<f32>> {
+        (self.psg.stereo_mix().is_some() && self.fm.is_none())
+            .then(|| self.psg.take_buffer_stereo())
+    }
+
+    /// The Game Gear's stereo mix, for a saved state. The machine's own
+    /// serialised form leaves it out.
+    #[must_use]
+    pub const fn stereo_mix(&self) -> Option<&StereoMix> {
+        self.psg.stereo_mix()
+    }
+
+    /// Put back a saved stereo mix. Does nothing on a machine without stereo.
+    pub fn restore_stereo_mix(&mut self, mix: StereoMix) {
+        if self.variant.is_game_gear() {
+            self.psg.restore_stereo_mix(mix);
         }
     }
 
