@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.1](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.54.0...emu198x-runtime-sega-game-gear-v0.54.1) - 2026-12-23
+
+### Fixed
+
+- show the project's homepage on crates.io
+
 ## [0.54.0](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.53.4...emu198x-runtime-sega-game-gear-v0.54.0) - 2026-12-22
 
 ### Added
