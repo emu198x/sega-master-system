@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.7](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-2-ntsc-v0.53.6...emu198x-machine-sega-master-system-2-ntsc-v0.53.7) - 2026-12-23
+
+### Dependencies
+
+- updated the following local packages: emu198x-common-sega-master-system
+
 ## [0.53.6](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-2-ntsc-v0.53.5...emu198x-machine-sega-master-system-2-ntsc-v0.53.6) - 2026-12-23
 
 ### Fixed

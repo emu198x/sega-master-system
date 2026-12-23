@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.4](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.54.3...emu198x-runtime-sega-game-gear-v0.54.4) - 2026-12-23
+
+### Added
+
+- play the Game Gear in stereo
+
 ## [0.54.3](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-game-gear-v0.54.2...emu198x-runtime-sega-game-gear-v0.54.3) - 2026-12-23
 
 ### Dependencies

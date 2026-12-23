@@ -240,7 +240,7 @@ checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
 
 [[package]]
 name = "emu198x-common-sega-master-system"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-sega-315-5124",
  "emu198x-ti-sn76489",
@@ -254,7 +254,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-game-gear"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -264,7 +264,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-mark-iii"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -273,7 +273,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -282,7 +282,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-1-ntsc"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -291,7 +291,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-1-pal"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -300,7 +300,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-2-ntsc"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -309,7 +309,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-2-pal"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -318,7 +318,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-japan"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -327,7 +327,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-machine-sega-master-system-pal"
-version = "0.53.6"
+version = "0.53.7"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-sega-315-5124",
@@ -336,7 +336,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-game-gear"
-version = "0.54.3"
+version = "0.54.4"
 dependencies = [
  "emu198x-machine-sega-master-system",
  "emu198x-runtime-sega-master-system-class",
@@ -346,7 +346,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-master-system"
-version = "0.54.3"
+version = "0.54.4"
 dependencies = [
  "emu198x-machine-sega-master-system",
  "emu198x-runtime-sega-game-gear",
@@ -360,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "emu198x-runtime-sega-master-system-class"
-version = "0.54.3"
+version = "0.54.4"
 dependencies = [
  "emu198x-common-sega-master-system",
  "emu198x-machine-sega-game-gear",
