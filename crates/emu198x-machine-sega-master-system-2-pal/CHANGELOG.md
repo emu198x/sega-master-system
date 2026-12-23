@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.5](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-2-pal-v0.53.4...emu198x-machine-sega-master-system-2-pal-v0.53.5) - 2026-12-23
+
+### Fixed
+
+- draw background colour zero from its own palette
+
 ## [0.53.4](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-2-pal-v0.53.3...emu198x-machine-sega-master-system-2-pal-v0.53.4) - 2026-12-23
 
 ### Fixed
