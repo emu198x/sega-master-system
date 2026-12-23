@@ -12,7 +12,7 @@ repository.workspace = true
 
 [dependencies]
 emu198x-common-sega-master-system = { path = "../emu198x-common-sega-master-system", version = "0.53.4" }
-emu198x-sega-315-5124 = "0.1.1"
+emu198x-sega-315-5124 = "0.1.2"
 emu198x-shell = "0.45.0"
 emu198x-machine-sega-master-system = { path = "../emu198x-machine-sega-master-system", version = "0.53.4" }
 emu198x-machine-sega-master-system-pal = { path = "../emu198x-machine-sega-master-system-pal", version = "0.53.4" }
