@@ -1,15 +1,20 @@
 //! SMS / Game Gear controller input mapping.
 //!
-//! SMS controllers are 8-bit active-low bytes accessed through I/O ports
-//! `$DC` (port 1) / `$DD` (port 2). Layout (active-low):
-//!   bit 0 = up, 1 = down, 2 = left, 3 = right,
-//!   bit 4 = button 1, 5 = button 2.
+//! Two controllers share the I/O ports `$DC` and `$DD`, active low, and player
+//! 2 is split across both (SMS Power!, Master System technical documentation):
+//!
+//! | | up | down | left | right | button 1 | button 2 |
+//! |---|---|---|---|---|---|---|
+//! | Player 1 | `$DC` 0 | `$DC` 1 | `$DC` 2 | `$DC` 3 | `$DC` 4 | `$DC` 5 |
+//! | Player 2 | `$DC` 6 | `$DC` 7 | `$DD` 0 | `$DD` 1 | `$DD` 2 | `$DD` 3 |
+//!
+//! A Game Gear has only its own controls, so it ignores port 2.
 //!
 //! `Sms::set_port_dc/dd` replaces the whole byte each time, so the
 //! per-instance cache lives on `SmsRuntime` and is folded onto the
 //! machine via `apply_input_event`.
 
-use crate::Sms;
+use crate::{Sms, SmsHardware};
 use emu198x_shell::{InputEvent, aim_to_pixels};
 
 /// Per-runtime cache: active-low controller bytes (0xFF = neutral).
@@ -48,13 +53,20 @@ pub(crate) fn apply_input_event(
                 return;
             }
             if let Some(bit) = controller_bit(name.as_ref()) {
-                match *port {
-                    1 => {
+                match (*port, bit) {
+                    (1, _) => {
                         cache.port_dc = toggle(cache.port_dc, bit, *pressed);
                         machine.set_port_dc(cache.port_dc);
                     }
-                    2 => {
-                        cache.port_dd = toggle(cache.port_dd, bit, *pressed);
+                    (2, _) if machine.hardware() == SmsHardware::GameGear => {}
+                    // Up and down.
+                    (2, 0 | 1) => {
+                        cache.port_dc = toggle(cache.port_dc, bit + 6, *pressed);
+                        machine.set_port_dc(cache.port_dc);
+                    }
+                    // Left, right and the buttons.
+                    (2, _) => {
+                        cache.port_dd = toggle(cache.port_dd, bit - 2, *pressed);
                         machine.set_port_dd(cache.port_dd);
                     }
                     _ => {}
@@ -88,6 +100,7 @@ pub(crate) fn apply_input_event(
     }
 }
 
+/// The control's bit in player 1's layout.
 fn controller_bit(name: &str) -> Option<u8> {
     Some(match name.to_ascii_lowercase().as_str() {
         "up" | "arrowup" => 0,
@@ -119,6 +132,52 @@ mod tests {
         cart[0x0008] = 0x18; // JR -2
         cart[0x0009] = 0xFE;
         Sms::new(cart, crate::SmsHardware::MasterSystemNtsc)
+    }
+
+    /// Every control of both players, alone, as the game reads the two ports.
+    #[test]
+    fn each_control_has_its_own_line() {
+        let names = ["up", "down", "left", "right", "button1", "button2"];
+        let lines = [
+            (1, [0, 1, 2, 3, 4, 5]),
+            // $DD's bits count on from $DC's.
+            (2, [6, 7, 8, 9, 10, 11]),
+        ];
+        let mut machine = machine();
+        let mut cache = ControllerCache::default();
+        let read = |machine: &Sms| {
+            u16::from(machine.read_controller_port(1))
+                | u16::from(machine.read_controller_port(2)) << 8
+        };
+        let idle = read(&machine);
+        for (port, bits) in lines {
+            for (name, bit) in names.into_iter().zip(bits) {
+                for (pressed, expected) in [(true, idle & !(1 << bit)), (false, idle)] {
+                    let event = InputEvent::Button {
+                        port,
+                        name: name.into(),
+                        pressed,
+                    };
+                    apply_input_event(&mut machine, &mut cache, &event);
+                    assert_eq!(read(&machine), expected, "player {port} {name} {pressed}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_game_gear_has_no_second_controller() {
+        let mut machine = Sms::new(vec![0; 0x8000], crate::SmsHardware::GameGear);
+        let mut cache = ControllerCache::default();
+        for name in ["up", "left", "button1"] {
+            let event = InputEvent::Button {
+                port: 2,
+                name: name.into(),
+                pressed: true,
+            };
+            apply_input_event(&mut machine, &mut cache, &event);
+        }
+        assert_eq!((cache.port_dc, cache.port_dd), (0xFF, 0xFF));
     }
 
     /// Aim at a framebuffer pixel, the way the harness does.
