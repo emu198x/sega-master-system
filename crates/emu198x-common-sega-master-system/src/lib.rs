@@ -84,7 +84,7 @@ pub use fm::FmUnit;
 
 use fm::FmSound;
 
-use emu198x_sega_315_5124::{SegaVdp, VdpRegion, VdpVariant};
+use emu198x_sega_315_5124::{DOTS_PER_LINE, SegaVdp, VdpRegion, VdpVariant};
 pub use emu198x_ti_sn76489::StereoMix;
 use emu198x_ti_sn76489::{NoiseLfsr, Sn76489};
 use emu198x_z80_cadence::Z80Machine;
@@ -446,8 +446,9 @@ impl SmsState {
     pub fn run_native_frame(&mut self) -> (u64, bool) {
         let start = self.cpu_tstates;
         self.native_frame_ready = false;
-        while !self.native_frame_ready && self.cpu_tstates - start < 2 * self.tstates_per_frame {
-            self.tick_tstate();
+        let budget = 2 * self.tstates_per_frame;
+        while !self.native_frame_ready && self.cpu_tstates - start < budget {
+            self.run_ahead(budget - (self.cpu_tstates - start));
         }
         if self.native_frame_ready {
             self.frame_count += 1;
@@ -458,10 +459,71 @@ impl SmsState {
     pub fn run_frame(&mut self) -> u64 {
         let target = self.cpu_tstates + self.tstates_per_frame;
         while self.cpu_tstates < target {
-            self.tick_tstate();
+            self.run_ahead(target - self.cpu_tstates);
         }
         self.frame_count += 1;
         self.tstates_per_frame
+    }
+
+    /// Advance up to `limit` T-states, and at least one: the Z80 alone until
+    /// the VDP nears the end of its line, the only place it raises an interrupt
+    /// or finishes a frame, or until the Z80 uses a port. The chips then catch
+    /// up with it. The result is the same as that many [`Self::tick_tstate`]s.
+    fn run_ahead(&mut self, limit: u64) {
+        let quiet = self.quiet_tstates().min(limit);
+        if quiet == 0 {
+            self.tick_tstate();
+            return;
+        }
+        // Nothing that drives these pins moves before the chips catch up.
+        self.feed_interrupt_pins();
+        for half_cycle in 0..2 * quiet {
+            self.cpu.tick();
+            let request = self.cpu.bus_request();
+            if matches!(request, Some(BusOp::IoRead | BusOp::IoWrite)) {
+                self.catch_up(half_cycle);
+                self.handle_bus(request);
+                // The rest of this T-state, as the cadence has it.
+                self.tick_chips_halfcycle();
+                self.cadence_hc += 1;
+                if half_cycle % 2 == 0 {
+                    self.advance_halfcycles(1);
+                } else {
+                    self.tick_chips();
+                }
+                return;
+            }
+            self.handle_bus(request);
+        }
+        self.catch_up(2 * quiet);
+    }
+
+    /// How many T-states can pass before the one in which the VDP ends its
+    /// line. A light gun watches every dot, so with one plugged in it is none.
+    fn quiet_tstates(&self) -> u64 {
+        if self.phasers.iter().any(|phaser| phaser.aim.is_some()) || self.cadence_hc % 2 != 0 {
+            return 0;
+        }
+        let dots = u32::from(DOTS_PER_LINE - self.vdp.dot());
+        let half_cycles =
+            (dots * VDP_DOT_PHASE_DENOMINATOR - self.vdp_phase).div_ceil(VDP_DOT_PHASE_NUMERATOR);
+        u64::from((half_cycles - 1) / 2)
+    }
+
+    /// Bring the chips up to the Z80, `half_cycles` ahead of them.
+    fn catch_up(&mut self, half_cycles: u64) {
+        let phase = self.vdp_phase + half_cycles as u32 * VDP_DOT_PHASE_NUMERATOR;
+        self.vdp_phase = phase % VDP_DOT_PHASE_DENOMINATOR;
+        self.native_frame_ready |= self.vdp.run(phase / VDP_DOT_PHASE_DENOMINATOR);
+        let tstates = half_cycles / 2;
+        self.psg.run(tstates as u32);
+        if let Some(fm) = &mut self.fm {
+            for _ in 0..tstates {
+                fm.tick();
+            }
+        }
+        self.cpu_tstates += tstates;
+        self.cadence_hc += half_cycles;
     }
 
     /// Advance one Z80 T-state. The cadence — two CPU half-cycles, the
@@ -472,8 +534,8 @@ impl SmsState {
         self.advance_tstates(1);
     }
 
-    fn handle_bus(&mut self) {
-        match self.cpu.bus_request() {
+    fn handle_bus(&mut self, request: Option<BusOp>) {
+        match request {
             Some(BusOp::MemRead) => {
                 self.cpu.data_in = self.mem_read(self.cpu.addr);
             }
@@ -1057,7 +1119,8 @@ impl Z80Machine for SmsState {
 
     fn tick_cpu_and_bus(&mut self) {
         self.cpu.tick();
-        self.handle_bus();
+        let request = self.cpu.bus_request();
+        self.handle_bus(request);
     }
 
     fn tick_chips_halfcycle(&mut self) {
@@ -1095,6 +1158,9 @@ impl emu198x_zilog_z80::Z80Stepper for SmsState {
         self.tick_tstate();
     }
 }
+
+#[cfg(test)]
+mod run_ahead_tests;
 
 #[cfg(test)]
 mod tests {
