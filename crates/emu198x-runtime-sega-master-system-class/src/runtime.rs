@@ -81,6 +81,8 @@ impl<M: SmsModel> SmsRuntime<M> {
 
     pub fn insert_cartridge(&mut self, rom: Vec<u8>) {
         self.cart_bytes = Some(rom);
+        // The last cartridge took its RAM with it.
+        self.machine = None;
         self.rebuild_machine();
     }
 

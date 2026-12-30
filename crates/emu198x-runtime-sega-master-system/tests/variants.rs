@@ -71,3 +71,20 @@ fn dirty_sram_survives_replacement_reset_and_snapshot() {
     );
     assert_eq!(restored.snapshot().expect("snapshot"), snapshot);
 }
+
+/// The RAM is in the cartridge, so it leaves with it.
+#[test]
+fn a_new_cartridge_does_not_get_the_last_ones_sram() {
+    let mut runtime = SmsRuntime::new(Model::SmsNtsc, vec![0; 32768]);
+    let machine = runtime.machine_mut().expect("machine");
+    machine.poke(0xfffc, 0x08);
+    machine.poke(0x8123, 0x5a);
+    assert!(runtime.cartridge_save_image().is_some(), "dirty SRAM");
+
+    runtime.insert_cartridge(vec![1; 32768]);
+
+    let fresh = SmsRuntime::new(Model::SmsNtsc, vec![1; 32768]);
+    let ram = |runtime: &SmsRuntime| runtime.machine().expect("machine").cartridge_ram().to_vec();
+    assert_eq!(ram(&runtime), ram(&fresh));
+    assert!(runtime.cartridge_save_image().is_none());
+}
