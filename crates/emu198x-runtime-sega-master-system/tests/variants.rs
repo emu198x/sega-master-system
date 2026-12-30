@@ -88,3 +88,19 @@ fn a_new_cartridge_does_not_get_the_last_ones_sram() {
     assert_eq!(ram(&runtime), ram(&fresh));
     assert!(runtime.cartridge_save_image().is_none());
 }
+
+/// A state holds the cartridge it was made with, so a reset after loading it
+/// starts that game, not the one it replaced.
+#[test]
+fn a_reset_after_loading_another_games_state_keeps_that_game() {
+    let saved = SmsRuntime::new(Model::SmsNtsc, vec![1; 32768])
+        .snapshot()
+        .expect("snapshot");
+    let mut runtime = SmsRuntime::new(Model::SmsNtsc, vec![2; 32768]);
+    let rom = |runtime: &SmsRuntime| runtime.machine().expect("machine").cartridge_rom()[0];
+
+    runtime.restore(&saved).expect("restore");
+    assert_eq!(rom(&runtime), 1);
+    runtime.reset(ResetKind::Hard);
+    assert_eq!(rom(&runtime), 1);
+}

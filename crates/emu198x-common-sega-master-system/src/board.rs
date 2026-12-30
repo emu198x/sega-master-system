@@ -173,6 +173,10 @@ impl<B: SmsBoard> SmsCore<B> {
         self.state.mapper_regs()
     }
     /// Delegate to this board's original hardware state.
+    pub fn cartridge_rom(&self) -> &[u8] {
+        self.state.cartridge_rom()
+    }
+    /// Delegate to this board's original hardware state.
     pub fn cartridge_ram(&self) -> &[u8] {
         self.state.cartridge_ram()
     }

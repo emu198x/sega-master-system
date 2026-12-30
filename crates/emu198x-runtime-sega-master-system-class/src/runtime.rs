@@ -177,6 +177,10 @@ impl<M: SmsModel> SmsRuntime<M> {
             self.rgba_height = height;
             self.rgba_framebuffer = vec![0; (width * height * 4) as usize];
         }
+        // The state brings its own cartridge, which a reset must keep.
+        self.cart_bytes = machine
+            .as_ref()
+            .map(|machine| machine.cartridge_rom().to_vec());
         self.machine = machine;
         self.update_rgba_framebuffer();
     }
