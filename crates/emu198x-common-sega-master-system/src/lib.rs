@@ -477,10 +477,14 @@ impl SmsState {
         }
         // Nothing that drives these pins moves before the chips catch up.
         self.feed_interrupt_pins();
-        for half_cycle in 0..2 * quiet {
-            self.cpu.tick();
-            let request = self.cpu.bus_request();
+        let end = 2 * quiet;
+        let mut ran = 0;
+        while ran < end {
+            let left = u32::try_from(end - ran).unwrap_or(u32::MAX);
+            let (half_cycles, request) = self.cpu.run_to_bus(left);
+            ran += u64::from(half_cycles);
             if matches!(request, Some(BusOp::IoRead | BusOp::IoWrite)) {
+                let half_cycle = ran - 1;
                 self.catch_up(half_cycle);
                 self.handle_bus(request);
                 // The rest of this T-state, as the cadence has it.
