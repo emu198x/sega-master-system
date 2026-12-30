@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.9](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-japan-v0.53.8...emu198x-machine-sega-master-system-japan-v0.53.9) - 2026-12-30
+
+### Performance
+
+- run the Master System and Game Gear with 55-59% less processor time
+
 ## [0.53.8](https://github.com/emu198x/sega-master-system/compare/emu198x-machine-sega-master-system-japan-v0.53.7...emu198x-machine-sega-master-system-japan-v0.53.8) - 2026-12-29
 
 ### Dependencies
