@@ -199,6 +199,10 @@ impl Sms {
         dispatch!(self,m=>m.mapper_regs())
     }
     /// Delegate to the active concrete board.
+    pub fn cartridge_rom(&self) -> &[u8] {
+        dispatch!(self,m=>m.cartridge_rom())
+    }
+    /// Delegate to the active concrete board.
     pub fn cartridge_ram(&self) -> &[u8] {
         dispatch!(self,m=>m.cartridge_ram())
     }

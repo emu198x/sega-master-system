@@ -1053,6 +1053,12 @@ impl SmsState {
         &self.mapper_regs
     }
 
+    /// The cartridge's ROM, without any copier header.
+    #[must_use]
+    pub fn cartridge_rom(&self) -> &[u8] {
+        &self.cart_rom
+    }
+
     /// The complete 32 KB battery-backed SRAM image.
     #[must_use]
     pub fn cartridge_ram(&self) -> &[u8] {
