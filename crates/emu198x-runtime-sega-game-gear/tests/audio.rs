@@ -99,6 +99,12 @@ fn a_saved_state_carries_on_in_stereo() {
     let saved = original.snapshot().expect("saves");
     let mut restored = emu198x_runtime_sega_game_gear::blank(Model::GameGear);
     restored.restore(&saved).expect("loads");
+    // Version 11 holds the same things.
+    let mut version_11 = saved.clone();
+    version_11[0] = 11;
+    let mut older = emu198x_runtime_sega_game_gear::blank(Model::GameGear);
+    older.restore(&version_11).expect("loads");
+    assert_eq!(older.snapshot().expect("saves"), saved);
     let (a, b) = (hear(&mut original, 5), hear(&mut restored, 5));
     assert_eq!((a.left, a.right), (b.left, b.right));
 }
@@ -110,7 +116,7 @@ fn a_version_10_state_carries_on_from_mono() {
     let mut original = playing(0xFF, 0xFF);
     hear(&mut original, 5);
     let mut saved = original.snapshot().expect("saves");
-    assert_eq!(saved[0], 11);
+    assert_eq!(saved[0], 12);
     saved[0] = 10;
     let mut restored = emu198x_runtime_sega_game_gear::blank(Model::GameGear);
     restored.restore(&saved).expect("loads");

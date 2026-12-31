@@ -13,6 +13,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::runtime::{SmsModel, SmsRuntime};
 
+/// Version 12 marks saves whose SN76489 holds its noise clock's level
+/// (emu198x/emu198x#211), in a bit that version 11 left clear. An earlier
+/// release may not be able to read it. The layout is the same, and an older
+/// save loads with the clock low.
 /// Version 11 adds the Game Gear's stereo mix (#149), after everything version
 /// 10 holds. Version 10 still loads: its Game Gears carry on from the mono mix.
 /// Version 10 added the YM2413 FM hardware (#213): the Japanese Master
@@ -24,7 +28,7 @@ use crate::runtime::{SmsModel, SmsRuntime};
 /// lose the write. Version 7 added the cartridge SRAM writeback state.
 /// Earlier snapshots cannot reconstruct these, so the version check rejects
 /// them instead of silently restoring an incomplete machine.
-const SNAPSHOT_VERSION: u16 = 11;
+const SNAPSHOT_VERSION: u16 = 12;
 const OLDEST_VERSION: u16 = 10;
 
 /// Borrowing envelope used during encode — avoids cloning the live machine.
@@ -37,7 +41,7 @@ struct SmsRuntimeSnapshotRef<'a> {
     stereo: Option<&'a StereoMix>,
 }
 
-/// Owning envelope used during decode: the part versions 10 and 11 share.
+/// Owning envelope used during decode: the part every version since 10 shares.
 #[derive(Deserialize)]
 struct SmsRuntimeSnapshotV10 {
     version: u16,
