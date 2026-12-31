@@ -63,6 +63,20 @@ fn cartridge(gg: bool) -> Vec<u8> {
     code.truncate(32768);
     code
 }
+/// Compares two states, but for the noise generator. The states were frozen when the
+/// SN76489's fixed noise rates were nearly twice too fast (emu198x/emu198x#211),
+/// so its counter, shift register and levels have moved on by a different
+/// amount since. They are saved side by side, in five bytes at most.
+fn identical_but_noise(actual: &[u8], expected: &[u8], what: &str) {
+    let same = |(a, b): &(&u8, &u8)| a == b;
+    let before = actual.iter().zip(expected).take_while(same).count();
+    let after = (actual[before..].iter().rev())
+        .zip(expected[before..].iter().rev())
+        .take_while(same)
+        .count();
+    let changed = actual.len().max(expected.len()) - before - after;
+    assert!(changed <= 5, "{what}: {changed} bytes differ from {before}");
+}
 /// Every frame, and the audio.
 type Continuation = (Vec<u8>, Audio);
 fn continued<M: SmsModel>(r: &mut SmsRuntime<M>) -> Result<Continuation, Box<dyn Error>> {
@@ -115,7 +129,16 @@ fn exercise<M: SmsModel>(model: M, gg: bool, root: &Path) -> Result<(), Box<dyn 
 
     let mut current = restore(&initial)?;
     assert_eq!(current.snapshot()?, initial, "{id}: live bytes");
-    let mut original = restore(&file("state")?)?;
+    let v10 = file("state")?;
+    let mut original = restore(&v10)?;
+    // Version 11 said after that whether there was a stereo mix.
+    let mut v11 = v10;
+    v11[0] = 11;
+    v11.push(0);
+    assert!(
+        restore(&v11)?.snapshot()? == original.snapshot()?,
+        "{id}: version 11"
+    );
     let runs = [
         ("live", &mut r),
         ("restored", &mut current),
@@ -139,10 +162,7 @@ fn exercise<M: SmsModel>(model: M, gg: bool, root: &Path) -> Result<(), Box<dyn 
         let mut after = restore(&file("after.state")?)?;
         continued(&mut after)?;
         continued(&mut r)?;
-        assert!(
-            after.snapshot()? == r.snapshot()?,
-            "{id}: later state differs"
-        );
+        identical_but_noise(&after.snapshot()?, &r.snapshot()?, id);
     }
     Ok(())
 }

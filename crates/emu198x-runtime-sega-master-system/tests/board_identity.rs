@@ -13,9 +13,9 @@ fn check<M: SmsModel>(target: M) {
     let original = fixture(target.model_id());
     r.restore(&original).expect("own save");
     assert_eq!(r.machine().expect("machine").hardware(), target.hardware());
-    // Version 11 holds everything version 10 did, then the stereo mix.
+    // Version 12 holds everything version 10 did, then the stereo mix.
     let initial = r.snapshot().expect("saves");
-    assert_eq!(initial[0], 11);
+    assert_eq!(initial[0], 12);
     assert_eq!(initial[1..original.len()], original[1..]);
     let sources = emu198x_runtime_sega_master_system::Model::ALL
         .into_iter()
