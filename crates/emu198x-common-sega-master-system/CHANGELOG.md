@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.11](https://github.com/emu198x/sega-master-system/compare/emu198x-common-sega-master-system-v0.53.10...emu198x-common-sega-master-system-v0.53.11) - 2026-12-31
+
+### Fixed
+
+- play noise at the right speed on the Master System and Game Gear
+
 ## [0.53.10](https://github.com/emu198x/sega-master-system/compare/emu198x-common-sega-master-system-v0.53.9...emu198x-common-sega-master-system-v0.53.10) - 2026-12-30
 
 ### Fixed
