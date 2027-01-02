@@ -7,7 +7,7 @@
 mod profiles;
 
 pub use emu198x_runtime_sega_master_system_class::{
-    FmUnit, Sms, SmsSessionQueryProvider, SmsVariant, normalize_cartridge,
+    FmUnit, PaddleControl, Sms, SmsSessionQueryProvider, SmsVariant, normalize_cartridge,
 };
 pub use profiles::{Model, blank, profile_for, profiles, with_cartridge};
 
