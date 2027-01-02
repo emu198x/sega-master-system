@@ -49,8 +49,8 @@
 //!
 //! | Port           | R/W   | Function                              |
 //! |----------------|-------|---------------------------------------|
-//! | `$00`          | read  | Game Gear START button (GG only)      |
-//! | `$06`          | write | Game Gear PSG stereo (GG only)        |
+//! | `$00`          | read  | Game Gear START button (GG mode only) |
+//! | `$06`          | write | Game Gear PSG stereo (GG mode only)   |
 //! | `$40-$7F` even | r/w   | V-counter read / PSG write            |
 //! | `$41-$7F` odd  | r/w   | H-counter read / PSG write            |
 //! | `$80-$BF` even | r/w   | VDP data                              |
@@ -62,6 +62,9 @@
 //!
 //! Pressing the SMS front-panel Pause button drives the Z80 NMI line.
 //! Exposed via [`SmsState::set_pause_pressed`].
+//!
+//! A Game Gear has no Pause button. In its Master System mode, which some
+//! cartridges select, the Start button drives the line instead.
 //!
 //! # Clock model
 //!
@@ -75,6 +78,7 @@
 
 mod cartridge;
 mod fm;
+mod master_system_mode;
 
 pub use cartridge::{
     CartridgeHeader, CartridgeMapper, CartridgeTerritory, detect_mapper, normalize_cartridge,
@@ -83,8 +87,9 @@ pub use emu198x_yamaha_ym2413::Ym2413;
 pub use fm::FmUnit;
 
 use fm::FmSound;
+use master_system_mode::{draw_lcd, holds_pin_42_high};
 
-use emu198x_sega_315_5124::{DOTS_PER_LINE, SegaVdp, VdpRegion, VdpVariant};
+use emu198x_sega_315_5124::{DOTS_PER_LINE, GG_HEIGHT, GG_WIDTH, SegaVdp, VdpRegion, VdpVariant};
 pub use emu198x_ti_sn76489::StereoMix;
 use emu198x_ti_sn76489::{NoiseLfsr, Sn76489};
 use emu198x_z80_cadence::Z80Machine;
@@ -331,6 +336,10 @@ pub struct SmsState {
     virtual_uart_rx: Option<Receiver<u8>>,
     #[serde(skip)]
     virtual_uart_pending: Option<u8>,
+    /// What the LCD shows of the picture chip's raster when a Game Gear runs
+    /// in its Master System mode. Empty otherwise, and redrawn on restore.
+    #[serde(skip)]
+    lcd: Vec<u32>,
 }
 
 impl SmsState {
@@ -345,7 +354,7 @@ impl SmsState {
     pub fn new_with_bios(cart_rom: Vec<u8>, bios_rom: Vec<u8>, variant: SmsVariant) -> Self {
         let (cart_rom, cart_header) = normalize_cartridge(cart_rom);
         let mapper = detect_mapper(&cart_rom);
-        let vdp = if variant.is_game_gear() {
+        let vdp = if variant.is_game_gear() && !holds_pin_42_high(&cart_rom) {
             SegaVdp::new_game_gear()
         } else {
             SegaVdp::new(variant.region(), variant.vdp_variant())
@@ -394,8 +403,10 @@ impl SmsState {
             virtual_uart_tx: None,
             virtual_uart_rx: None,
             virtual_uart_pending: None,
+            lcd: Vec::new(),
         };
         state.enable_stereo();
+        state.refresh_lcd();
         state
     }
 
@@ -403,6 +414,21 @@ impl SmsState {
     fn enable_stereo(&mut self) {
         if self.variant.is_game_gear() {
             self.psg.enable_stereo();
+        }
+    }
+
+    /// Whether this is a Game Gear that its cartridge has put into Master
+    /// System mode. The picture chip's own mode records it, so a saved state
+    /// carries on in the mode it was made in.
+    #[must_use]
+    pub fn in_master_system_mode(&self) -> bool {
+        self.variant.is_game_gear() && !self.vdp.is_game_gear()
+    }
+
+    /// Redraw the LCD from the picture chip's raster, in the mode that needs it.
+    fn refresh_lcd(&mut self) {
+        if self.in_master_system_mode() {
+            draw_lcd(&self.vdp, &mut self.lcd);
         }
     }
 
@@ -453,6 +479,7 @@ impl SmsState {
         if self.native_frame_ready {
             self.frame_count += 1;
         }
+        self.refresh_lcd();
         (self.cpu_tstates - start, self.native_frame_ready)
     }
 
@@ -462,6 +489,7 @@ impl SmsState {
             self.run_ahead(target - self.cpu_tstates);
         }
         self.frame_count += 1;
+        self.refresh_lcd();
         self.tstates_per_frame
     }
 
@@ -690,7 +718,7 @@ impl SmsState {
             return value;
         }
         // Game Gear-specific I/O at the low end.
-        if self.variant.is_game_gear() && p == 0x00 {
+        if self.vdp.is_game_gear() && p == 0x00 {
             return self.gg_start;
         }
         match p {
@@ -719,7 +747,7 @@ impl SmsState {
         if self.fm.as_mut().is_some_and(|fm| fm.write(p, value)) {
             return;
         }
-        if self.variant.is_game_gear() && p == 0x06 {
+        if self.vdp.is_game_gear() && p == 0x06 {
             self.psg.write_stereo(value);
             return;
         }
@@ -949,20 +977,32 @@ impl SmsState {
     }
 
     /// Framebuffer (ARGB32) — VDP active display plus canonical
-    /// TV-visible border.
+    /// TV-visible border, or a Game Gear's LCD.
     #[must_use]
     pub fn framebuffer(&self) -> &[u32] {
-        self.vdp.framebuffer()
+        if self.in_master_system_mode() {
+            &self.lcd
+        } else {
+            self.vdp.framebuffer()
+        }
     }
 
     #[must_use]
     pub fn framebuffer_width(&self) -> u32 {
-        self.vdp.framebuffer_width()
+        if self.variant.is_game_gear() {
+            GG_WIDTH
+        } else {
+            self.vdp.framebuffer_width()
+        }
     }
 
     #[must_use]
     pub fn framebuffer_height(&self) -> u32 {
-        self.vdp.framebuffer_height()
+        if self.variant.is_game_gear() {
+            GG_HEIGHT
+        } else {
+            self.vdp.framebuffer_height()
+        }
     }
 
     /// Take the accumulated mono audio buffer: the PSG, and the FM chip when
@@ -1007,7 +1047,8 @@ impl SmsState {
         self.port_dd = value;
     }
 
-    /// Set the Game Gear START button (active-low bit 7 of `$00`).
+    /// Set the Game Gear START button (active-low bit 7 of `$00`). In Master
+    /// System mode the same bit is the Pause button.
     pub fn set_gg_start(&mut self, value: u8) {
         self.gg_start = value;
     }
@@ -1124,7 +1165,10 @@ impl Z80Machine for SmsState {
         // `decisions/zilog-z80-samples-int-at-the-instruction-boundary.md`.
         self.cpu.irq = self.vdp.interrupt;
         // Pause → NMI (level-driven; the host releases).
-        self.cpu.nmi = self.pause_pressed;
+        // In a Game Gear's Master System mode, Start is the Pause button
+        // (MAME's Game Gear driver).
+        let start_is_pause = self.in_master_system_mode() && self.gg_start & 0x80 == 0;
+        self.cpu.nmi = self.pause_pressed || start_is_pause;
     }
 
     fn tick_cpu_and_bus(&mut self) {
@@ -1165,7 +1209,11 @@ impl emu198x_zilog_z80::Z80Stepper for SmsState {
     }
 
     fn step_tick(&mut self) {
+        let line = self.vdp.scanline();
         self.tick_tstate();
+        if self.vdp.scanline() < line {
+            self.refresh_lcd();
+        }
     }
 }
 

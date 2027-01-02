@@ -18,6 +18,24 @@ The Sega Master System family: shared wiring, the Master System, Mark III and Ga
 | [`emu198x-runtime-sega-master-system`](crates/emu198x-runtime-sega-master-system) | [crates.io](https://crates.io/crates/emu198x-runtime-sega-master-system) |
 | [`emu198x-runtime-sega-game-gear`](crates/emu198x-runtime-sega-game-gear) | [crates.io](https://crates.io/crates/emu198x-runtime-sega-game-gear) |
 
+## The Game Gear's Master System mode
+
+Some Game Gear cartridges hold pin 42 of the connector high, which puts the
+console into its Master System mode: The Excellent Dizzy Collection, Prince of
+Persia and Castle of Illusion among them. A dump can't record the pin, so the
+Game Gear goes by a list of checksums, from the cartridges marked that way in
+MAME's Game Gear software list. Any other dump, such as a homebrew one, runs in
+the normal mode.
+
+In this mode the LCD shows the whole picture, squeezed. **How brightly each line
+shows is an estimate.** Photographs of real consoles show which strips and rows
+each dot lights, and where the picture starts. Nobody has measured the ratios.
+One set of photographs also has the pattern a line out of step with the others,
+so consoles may differ. The sources are in
+[`master_system_mode.rs`](crates/emu198x-common-sega-master-system/src/master_system_mode.rs).
+
+Not modelled: the real LCD loses its sync when a program asks for 240 lines.
+
 Part of [Emu198x](https://github.com/emu198x/emu198x), a family of
 cycle-accurate retro-computing emulators. Used by the Emu198x Master System and Game Gear binaries and the browser fleet.
 
