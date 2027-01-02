@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.54.12](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-class-v0.54.11...emu198x-runtime-sega-master-system-class-v0.54.12) - 2027-01-02
+
+### Added
+
+- turn a Paddle Control with a stick or the mouse
+
 ## [0.54.11](https://github.com/emu198x/sega-master-system/compare/emu198x-runtime-sega-master-system-class-v0.54.10...emu198x-runtime-sega-master-system-class-v0.54.11) - 2027-01-02
 
 ### Fixed
