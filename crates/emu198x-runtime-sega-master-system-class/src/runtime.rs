@@ -9,7 +9,7 @@
 //! and all trait implementations, so the per-system crates need only implement
 //! `SmsModel` and publish a concrete runtime alias.
 
-use crate::{FmUnit, Sms, SmsVariant};
+use crate::{FmUnit, PaddleControl, Sms, SmsVariant};
 use emu198x_shell::{
     AudioPacket, CapabilitySet, ControlCommand, FramePacket, HostIo, MachineCore, MachineError,
     MachineProfile, MachineTime, MediaKind, MediaSet, PixelFormat, ResetKind, RunResult,
@@ -48,6 +48,8 @@ pub struct SmsRuntime<M: SmsModel> {
     /// rebuilds. `None` leaves the model's default: the Japanese Master
     /// System's built-in YM2413, or nothing.
     fm_unit: Option<FmUnit>,
+    /// Which controller ports hold a Paddle Control instead of a pad.
+    paddles_fitted: [bool; 2],
 }
 
 impl<M: SmsModel> SmsRuntime<M> {
@@ -64,6 +66,7 @@ impl<M: SmsModel> SmsRuntime<M> {
             rgba_height: 0,
             controller_cache: ControllerCache::default(),
             fm_unit: None,
+            paddles_fitted: [false; 2],
         }
     }
 
@@ -140,6 +143,46 @@ impl<M: SmsModel> SmsRuntime<M> {
             .map_or_else(|| self.fm_unit.unwrap_or(FmUnit::None), Sms::fm_unit)
     }
 
+    /// Plug a Paddle Control into controller port 1 or 2 in place of a pad, or
+    /// put the pad back. The choice outlives cartridge changes and resets. A
+    /// Game Gear has no controller ports, and ignores it.
+    ///
+    /// Paddle games look for one only on a console they take for Japanese, such
+    /// as [`SmsVariant::SmsJapanNtsc`] or [`SmsVariant::MarkIII`].
+    pub fn set_paddle_fitted(&mut self, port: u8, fitted: bool) {
+        let (1 | 2, false) = (port, self.variant() == SmsVariant::GameGear) else {
+            return;
+        };
+        self.paddles_fitted[usize::from(port - 1)] = fitted;
+        let paddle = fitted.then(|| self.controller_cache.paddle(port));
+        if let Some(machine) = self.machine.as_mut() {
+            machine.set_paddle(port, paddle);
+        }
+    }
+
+    /// The Paddle Control in controller port 1 or 2, if there is one.
+    #[must_use]
+    pub fn paddle(&self, port: u8) -> Option<PaddleControl> {
+        match &self.machine {
+            Some(machine) => machine.paddle(port),
+            None => match port {
+                1 | 2 if self.paddles_fitted[usize::from(port - 1)] => {
+                    Some(self.controller_cache.paddle(port))
+                }
+                _ => None,
+            },
+        }
+    }
+
+    /// Plug the chosen paddles into a new machine.
+    pub(crate) fn plug_paddles(&self, machine: &mut Sms) {
+        for (port, fitted) in [1, 2].into_iter().zip(self.paddles_fitted) {
+            if fitted {
+                machine.set_paddle(port, Some(self.controller_cache.paddle(port)));
+            }
+        }
+    }
+
     /// The hardware variant this runtime drives.
     #[must_use]
     pub fn variant(&self) -> SmsVariant {
@@ -200,6 +243,7 @@ impl<M: SmsModel> SmsRuntime<M> {
         if let Some(unit) = self.fm_unit {
             machine.set_fm_unit(unit);
         }
+        self.plug_paddles(&mut machine);
         if let Some((ram, dirty)) = preserved_ram {
             let restored = machine.restore_cartridge_ram(&ram, dirty);
             debug_assert!(restored);
@@ -263,6 +307,8 @@ impl<M: SmsModel> emu198x_shell::FamilyRuntime for SmsRuntime<M> {
     ) -> Result<Self, MachineError> {
         let mut replacement = Self::from_firmware(model, firmware)?;
         replacement.fm_unit = self.fm_unit;
+        replacement.paddles_fitted = self.paddles_fitted;
+        replacement.controller_cache.positions = self.controller_cache.positions;
         if let Some(cart) = &self.cart_bytes {
             replacement.insert_cartridge(cart.clone());
         }

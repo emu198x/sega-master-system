@@ -1,7 +1,7 @@
 //! Family-owned dispatch among fixed Sega boards.
 use emu198x_common_sega_master_system::{
-    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SmsHardware, SmsState, SmsVariant,
-    StereoMix, Ym2413,
+    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, PaddleControl, SmsHardware, SmsState,
+    SmsVariant, StereoMix, Ym2413,
 };
 use emu198x_machine_sega_game_gear::Sms as GameGear;
 use emu198x_machine_sega_mark_iii::Sms as MarkIII;
@@ -125,6 +125,22 @@ impl Sms {
     /// Delegate to the active concrete board.
     pub fn set_light_phaser_trigger(&mut self, port: u8, pressed: bool) {
         dispatch!(self,m=>m.set_light_phaser_trigger(port, pressed))
+    }
+    /// Delegate to the active concrete board.
+    pub fn set_paddle(&mut self, port: u8, paddle: Option<PaddleControl>) {
+        dispatch!(self,m=>m.set_paddle(port, paddle))
+    }
+    /// Delegate to the active concrete board.
+    pub fn paddle(&self, port: u8) -> Option<PaddleControl> {
+        dispatch!(self,m=>m.paddle(port))
+    }
+    /// Delegate to the active concrete board.
+    pub fn turn_paddle(&mut self, port: u8, position: u8) {
+        dispatch!(self,m=>m.turn_paddle(port, position))
+    }
+    /// Delegate to the active concrete board.
+    pub fn set_paddle_button(&mut self, port: u8, pressed: bool) {
+        dispatch!(self,m=>m.set_paddle_button(port, pressed))
     }
     /// Delegate to the active concrete board.
     pub fn read_controller_port(&self, port: u8) -> u8 {
