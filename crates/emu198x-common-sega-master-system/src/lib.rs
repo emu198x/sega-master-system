@@ -79,12 +79,14 @@
 mod cartridge;
 mod fm;
 mod master_system_mode;
+mod paddle;
 
 pub use cartridge::{
     CartridgeHeader, CartridgeMapper, CartridgeTerritory, detect_mapper, normalize_cartridge,
 };
 pub use emu198x_yamaha_ym2413::Ym2413;
 pub use fm::FmUnit;
+pub use paddle::PaddleControl;
 
 use fm::FmSound;
 use master_system_mode::{draw_lcd, holds_pin_42_high};
@@ -202,6 +204,11 @@ impl SmsVariant {
     }
 }
 
+/// Where a controller port, 1 or 2, is in an array of both.
+fn port_index(port: u8) -> Option<usize> {
+    matches!(port, 1 | 2).then(|| usize::from(port - 1))
+}
+
 /// A Sega Light Phaser plugged into a controller port.
 ///
 /// The gun is a photodiode and a trigger, and it reports position by timing
@@ -311,6 +318,10 @@ pub struct SmsState {
     memory_control: u8,
     /// A Light Phaser in each controller port, if one is plugged in.
     phasers: [LightPhaser; 2],
+    /// A Paddle Control in each controller port, in place of a pad. Saved
+    /// apart from the rest, whose form is fixed: see [`Self::paddle`].
+    #[serde(skip)]
+    paddles: [Option<PaddleControl>; 2],
     variant: SmsVariant,
     cpu_tstates: u64,
     /// The cadence driver's half-cycle phase; a restore lands on a T-state
@@ -392,6 +403,7 @@ impl SmsState {
             io_control: 0,
             memory_control,
             phasers: [LightPhaser::default(); 2],
+            paddles: [None; 2],
             variant,
             cpu_tstates: 0,
             cadence_hc: 0,
@@ -895,6 +907,50 @@ impl SmsState {
         }
     }
 
+    /// Plug a Paddle Control into a controller port in place of whatever was
+    /// there, or take it out with `None`. A Game Gear has no such ports.
+    pub fn set_paddle(&mut self, port: u8, paddle: Option<PaddleControl>) {
+        if self.variant.is_game_gear() {
+            return;
+        }
+        let Some(index) = port_index(port) else {
+            return;
+        };
+        if paddle.is_some() {
+            self.phasers[index] = LightPhaser::default();
+        }
+        self.paddles[index] = paddle;
+    }
+
+    /// The Paddle Control in a controller port, if there is one. The machine's
+    /// own serialised form leaves it out, so a saved state keeps it beside that.
+    #[must_use]
+    pub fn paddle(&self, port: u8) -> Option<PaddleControl> {
+        port_index(port).and_then(|index| self.paddles[index])
+    }
+
+    /// Turn the knob of the paddle in `port`, from 0, fully anticlockwise, to
+    /// 255. Does nothing if there is no paddle there.
+    pub fn turn_paddle(&mut self, port: u8, position: u8) {
+        let (tstates, clock_hz) = (self.cpu_tstates, self.variant.psg_clock_hz());
+        if let Some(paddle) = port_index(port).and_then(|index| self.paddles[index].as_mut()) {
+            paddle.turn(position, tstates, clock_hz);
+        }
+    }
+
+    /// Hold or release the button of the paddle in `port`.
+    pub fn set_paddle_button(&mut self, port: u8, pressed: bool) {
+        if let Some(paddle) = port_index(port).and_then(|index| self.paddles[index].as_mut()) {
+            paddle.set_pressed(pressed);
+        }
+    }
+
+    /// The six lines of the paddle in port `index`, as a pad has them.
+    fn paddle_lines(&self, index: usize) -> Option<u8> {
+        self.paddles[index]
+            .map(|paddle| paddle.lines(self.cpu_tstates, self.variant.psg_clock_hz()))
+    }
+
     /// The byte the CPU reads for a controller port, active low.
     ///
     /// This is what the game sees, so it carries a Light Phaser's trigger as
@@ -906,16 +962,31 @@ impl SmsState {
             return 0xFF;
         }
         match port {
-            1 => self.with_trigger(self.port_dc, 0, 4),
+            1 => self.read_controller_port_dc(),
             2 => self.read_controller_port_dd(),
             _ => 0xFF,
         }
+    }
+
+    /// Controller port `$DC`: all of port 1, and port 2's up and down.
+    fn read_controller_port_dc(&self) -> u8 {
+        let mut value = self.with_trigger(self.port_dc, 0, 4);
+        if let Some(lines) = self.paddle_lines(0) {
+            value = value & 0xC0 | lines;
+        }
+        if let Some(lines) = self.paddle_lines(1) {
+            value = value & 0x3F | lines << 6;
+        }
+        value
     }
 
     /// Controller/misc port `$DD`, including the TH pins software uses to
     /// distinguish Japanese and export I/O hardware.
     fn read_controller_port_dd(&self) -> u8 {
         let mut value = self.with_trigger(self.port_dd, 1, 2);
+        if let Some(lines) = self.paddle_lines(1) {
+            value = value & 0xF0 | lines >> 2;
+        }
 
         // When TH is an input, the external pin remains visible. When it is an
         // output, export hardware reflects the programmed level while Japanese

@@ -36,6 +36,18 @@ so consoles may differ. The sources are in
 
 Not modelled: the real LCD loses its sync when a program asks for 240 lines.
 
+## The Paddle Control
+
+`set_paddle_fitted` on the runtime plugs Sega's Paddle Control (HPD-200, 1987)
+into either controller port in place of a pad. It was sold only in Japan, and
+games look for it only on a console they take for Japanese: the Mark III or the
+Japanese Master System. An export console reads the same paddle, but the games
+there expect one that answers to TH, which Sega never released, so they misread
+it. Alex Kidd BMX Trial, Galactic Protector, Megumi Rescue and Woody Pop need
+the paddle; Out Run and Super Racing can use one.
+
+The Sports Pad, Handle Controller and SegaScope 3-D glasses are not modelled.
+
 Part of [Emu198x](https://github.com/emu198x/emu198x), a family of
 cycle-accurate retro-computing emulators. Used by the Emu198x Master System and Game Gear binaries and the browser fleet.
 
