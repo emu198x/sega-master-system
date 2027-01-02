@@ -1,7 +1,7 @@
 //! Fixed physical ownership over the unchanged legacy Sega state.
 use crate::{
-    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, SegaVdp, SmsState, SmsVariant, StereoMix,
-    Ym2413, Z80,
+    CartridgeHeader, CartridgeMapper, FmUnit, IoEvent, PaddleControl, SegaVdp, SmsState,
+    SmsVariant, StereoMix, Ym2413, Z80,
 };
 use serde::Serialize;
 use std::sync::mpsc::{Receiver, Sender};
@@ -104,6 +104,22 @@ impl<B: SmsBoard> SmsCore<B> {
     /// Delegate to this board's original hardware state.
     pub fn set_light_phaser_trigger(&mut self, port: u8, pressed: bool) {
         self.state.set_light_phaser_trigger(port, pressed)
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn set_paddle(&mut self, port: u8, paddle: Option<PaddleControl>) {
+        self.state.set_paddle(port, paddle)
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn paddle(&self, port: u8) -> Option<PaddleControl> {
+        self.state.paddle(port)
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn turn_paddle(&mut self, port: u8, position: u8) {
+        self.state.turn_paddle(port, position)
+    }
+    /// Delegate to this board's original hardware state.
+    pub fn set_paddle_button(&mut self, port: u8, pressed: bool) {
+        self.state.set_paddle_button(port, pressed)
     }
     /// Delegate to this board's original hardware state.
     pub fn read_controller_port(&self, port: u8) -> u8 {

@@ -160,6 +160,12 @@ fn race(variant: SmsVariant, seeds: std::ops::Range<u32>) {
                 machine.set_light_phaser_aim(1, Some((90, 70)));
             }
         }
+        if seed % 5 == 1 {
+            for machine in [&mut ahead, &mut stepped] {
+                machine.set_paddle(1, Some(PaddleControl::new(0x4A, false)));
+                machine.set_paddle(2, Some(PaddleControl::new(0xC3, true)));
+            }
+        }
         let mut counted = [0; 2];
         for frame in 0..FRAMES {
             let pressed = random.next() % 3 == 0;
@@ -167,6 +173,7 @@ fn race(variant: SmsVariant, seeds: std::ops::Range<u32>) {
             for machine in [&mut ahead, &mut stepped] {
                 machine.set_pause_pressed(pressed);
                 machine.set_port_dc(buttons);
+                machine.turn_paddle(1, buttons);
             }
             // A debugger can leave a frame part-way through.
             for _ in 0..random.next() % 300 {
