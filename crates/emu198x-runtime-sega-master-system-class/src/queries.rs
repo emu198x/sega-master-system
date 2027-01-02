@@ -57,16 +57,17 @@ impl<M: SmsModel> SessionQueryProvider<SmsRuntime<M>> for SmsSessionQueryProvide
             // Sega VDP — grouped snapshot + leaves. `scanline` is the V
             // counter (the chip's scanline register).
             "vdp" => {
-                let vdp = loaded(machine, path)?.vdp();
+                let machine = loaded(machine, path)?;
+                let vdp = machine.vdp();
                 json!({
                     "scanline": vdp.read_v_counter(),
-                    "framebuffer_width": vdp.framebuffer_width(),
-                    "framebuffer_height": vdp.framebuffer_height(),
+                    "framebuffer_width": machine.framebuffer_width(),
+                    "framebuffer_height": machine.framebuffer_height(),
                 })
             }
             "vdp.scanline" => json!(loaded(machine, path)?.vdp().read_v_counter()),
-            "vdp.framebuffer_width" => json!(loaded(machine, path)?.vdp().framebuffer_width()),
-            "vdp.framebuffer_height" => json!(loaded(machine, path)?.vdp().framebuffer_height()),
+            "vdp.framebuffer_width" => json!(loaded(machine, path)?.framebuffer_width()),
+            "vdp.framebuffer_height" => json!(loaded(machine, path)?.framebuffer_height()),
 
             // Sega mapper — control + three bank-page selects.
             "mapper" => {
