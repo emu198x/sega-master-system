@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.53.13](https://github.com/emu198x/sega-master-system/compare/emu198x-common-sega-master-system-v0.53.12...emu198x-common-sega-master-system-v0.53.13) - 2027-01-02
+
+### Added
+
+- read Sega's Paddle Control on the Master System and Mark III
+
 ## [0.53.12](https://github.com/emu198x/sega-master-system/compare/emu198x-common-sega-master-system-v0.53.11...emu198x-common-sega-master-system-v0.53.12) - 2027-01-02
 
 ### Fixed
