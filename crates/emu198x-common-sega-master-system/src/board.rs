@@ -55,6 +55,7 @@ impl<B: SmsBoard> SmsCore<B> {
             return Err("snapshot execution variant belongs to another Sega board".into());
         }
         state.enable_stereo();
+        state.refresh_lcd();
         Ok(Self {
             state,
             board: std::marker::PhantomData,
@@ -63,6 +64,10 @@ impl<B: SmsBoard> SmsCore<B> {
     /// This owner's immutable physical identity.
     pub const fn hardware(&self) -> SmsHardware {
         B::HARDWARE
+    }
+    /// Whether the cartridge has put a Game Gear into Master System mode.
+    pub fn in_master_system_mode(&self) -> bool {
+        self.state.in_master_system_mode()
     }
     /// Delegate to this board's original hardware state.
     pub fn attach_virtual_uart(&mut self, tx: Sender<u8>, rx: Receiver<u8>) {
