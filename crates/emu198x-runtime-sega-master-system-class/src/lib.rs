@@ -21,7 +21,9 @@ mod queries;
 mod runtime;
 mod snapshot;
 
-pub use emu198x_common_sega_master_system::{FmUnit, SmsHardware, SmsVariant, normalize_cartridge};
+pub use emu198x_common_sega_master_system::{
+    FmUnit, PaddleControl, SmsHardware, SmsVariant, normalize_cartridge,
+};
 pub use machine::Sms;
 pub use queries::SmsSessionQueryProvider;
 pub use runtime::{SmsModel, SmsRuntime};

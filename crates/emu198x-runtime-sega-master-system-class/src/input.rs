@@ -10,11 +10,18 @@
 //!
 //! A Game Gear has only its own controls, so it ignores port 2.
 //!
+//! With a Paddle Control in a port, an [`InputEvent::Axis`] called `x` turns
+//! its knob, clockwise for positive, and the whole axis is the whole knob. An
+//! [`InputEvent::Aim`] does the same from left to right across the picture, so
+//! that a mouse can stand in for one; aiming off the picture leaves the knob
+//! where it was. Its two buttons are wired together, so either of a pad's
+//! buttons, or `trigger`, is the paddle's.
+//!
 //! `Sms::set_port_dc/dd` replaces the whole byte each time, so the
 //! per-instance cache lives on `SmsRuntime` and is folded onto the
 //! machine via `apply_input_event`.
 
-use crate::{Sms, SmsHardware};
+use crate::{PaddleControl, Sms, SmsHardware};
 use emu198x_shell::{InputEvent, aim_to_pixels};
 
 /// Per-runtime cache: active-low controller bytes (0xFF = neutral).
@@ -23,6 +30,10 @@ pub(crate) struct ControllerCache {
     pub(crate) port_dc: u8,
     pub(crate) port_dd: u8,
     pub(crate) gg_start: u8,
+    /// `trigger`, which is a Light Phaser's or a paddle's.
+    triggers: [bool; 2],
+    /// Where each paddle's knob was last turned to.
+    pub(crate) positions: [u8; 2],
 }
 
 impl Default for ControllerCache {
@@ -31,7 +42,22 @@ impl Default for ControllerCache {
             port_dc: 0xFF,
             port_dd: 0xFF,
             gg_start: 0xFF,
+            triggers: [false; 2],
+            positions: [PaddleControl::default().position(); 2],
         }
+    }
+}
+
+impl ControllerCache {
+    /// The paddle the host's controls would make of port `port`.
+    pub(crate) fn paddle(&self, port: u8) -> PaddleControl {
+        let index = usize::from(port - 1);
+        let (buttons, lines) = match port {
+            1 => (self.port_dc, 0x30),
+            _ => (self.port_dd, 0x0C),
+        };
+        let pressed = buttons & lines != lines || self.triggers[index];
+        PaddleControl::new(self.positions[index], pressed)
     }
 }
 
@@ -49,7 +75,11 @@ pub(crate) fn apply_input_event(
             pressed,
         } => {
             if name.eq_ignore_ascii_case("trigger") {
+                if let 1 | 2 = *port {
+                    cache.triggers[usize::from(*port - 1)] = *pressed;
+                }
                 machine.set_light_phaser_trigger(*port, *pressed);
+                press_paddle_buttons(machine, cache);
                 return;
             }
             if let Some(bit) = controller_bit(name.as_ref()) {
@@ -71,7 +101,11 @@ pub(crate) fn apply_input_event(
                     }
                     _ => {}
                 }
+                press_paddle_buttons(machine, cache);
             }
+        }
+        InputEvent::Axis { port, name, value } if name.eq_ignore_ascii_case("x") => {
+            turn_paddle(machine, cache, *port, *value);
         }
         // A light gun reports where it is aimed, not how far it moved, so it
         // arrives as an absolute `Aim` rather than pointer motion. The
@@ -79,6 +113,12 @@ pub(crate) fn apply_input_event(
         // the border; the machine maps them onto the picture and answers
         // `None` for anywhere the sensor cannot see.
         InputEvent::Aim { port, at } => {
+            if machine.paddle(*port).is_some() {
+                if let Some((x, _)) = at {
+                    turn_paddle(machine, cache, *port, *x);
+                }
+                return;
+            }
             let (width, height) = (machine.framebuffer_width(), machine.framebuffer_height());
             let aim = at.map(|at| aim_to_pixels(at, width, height));
             machine.set_light_phaser_aim(*port, aim);
@@ -93,10 +133,26 @@ pub(crate) fn apply_input_event(
                 if let Some(bit) = controller_bit(other) {
                     cache.port_dc = toggle(cache.port_dc, bit, *pressed);
                     machine.set_port_dc(cache.port_dc);
+                    press_paddle_buttons(machine, cache);
                 }
             }
         },
         _ => {}
+    }
+}
+
+/// Turn the knob in `port` to where `axis` is between its two ends.
+fn turn_paddle(machine: &mut Sms, cache: &mut ControllerCache, port: u8, axis: i16) {
+    let position = (i32::from(axis) - i32::from(i16::MIN)) >> 8;
+    if let (1 | 2, Ok(position)) = (port, u8::try_from(position)) {
+        cache.positions[usize::from(port - 1)] = position;
+        machine.turn_paddle(port, position);
+    }
+}
+
+fn press_paddle_buttons(machine: &mut Sms, cache: &ControllerCache) {
+    for port in [1, 2] {
+        machine.set_paddle_button(port, cache.paddle(port).pressed());
     }
 }
 

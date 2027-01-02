@@ -7,12 +7,17 @@
 //! decode.
 
 use crate::Sms;
-use emu198x_common_sega_master_system::{SmsState, StereoMix};
+use emu198x_common_sega_master_system::{PaddleControl, SmsState, StereoMix};
 use emu198x_shell::{MachineCore, MachineError, MachineTime};
 use serde::{Deserialize, Serialize};
 
 use crate::runtime::{SmsModel, SmsRuntime};
 
+/// Version 13 adds the Paddle Controls in the two controller ports
+/// (emu198x/emu198x#221), after everything version 12 holds. Only a console
+/// with one writes it: with pads the save is still version 12, which earlier
+/// releases read. An older save says nothing about paddles, so it leaves
+/// whatever the runtime has plugged in.
 /// Version 12 marks saves whose SN76489 holds its noise clock's level
 /// (emu198x/emu198x#211), in a bit that version 11 left clear. An earlier
 /// release may not be able to read it. The layout is the same, and an older
@@ -28,7 +33,8 @@ use crate::runtime::{SmsModel, SmsRuntime};
 /// lose the write. Version 7 added the cartridge SRAM writeback state.
 /// Earlier snapshots cannot reconstruct these, so the version check rejects
 /// them instead of silently restoring an incomplete machine.
-const SNAPSHOT_VERSION: u16 = 12;
+const SNAPSHOT_VERSION: u16 = 13;
+const WITHOUT_PADDLES_VERSION: u16 = 12;
 const OLDEST_VERSION: u16 = 10;
 
 /// Borrowing envelope used during encode — avoids cloning the live machine.
@@ -41,6 +47,9 @@ struct SmsRuntimeSnapshotRef<'a> {
     stereo: Option<&'a StereoMix>,
 }
 
+/// What version 13 adds: the paddle in each controller port.
+type Paddles = [Option<PaddleControl>; 2];
+
 /// Owning envelope used during decode: the part every version since 10 shares.
 #[derive(Deserialize)]
 struct SmsRuntimeSnapshotV10 {
@@ -51,16 +60,28 @@ struct SmsRuntimeSnapshotV10 {
 }
 
 pub(crate) fn encode<M: SmsModel>(runtime: &SmsRuntime<M>) -> Result<Vec<u8>, MachineError> {
+    let paddles: Paddles = [1, 2].map(|port| runtime.machine().and_then(|m| m.paddle(port)));
+    let has_paddles = paddles.iter().any(Option::is_some);
     let snapshot = SmsRuntimeSnapshotRef {
-        version: SNAPSHOT_VERSION,
+        version: if has_paddles {
+            SNAPSHOT_VERSION
+        } else {
+            WITHOUT_PADDLES_VERSION
+        },
         time: runtime.time().get(),
         model_id: runtime.model_id(),
         machine: runtime.machine(),
         stereo: runtime.machine().and_then(Sms::stereo_mix),
     };
-    postcard::to_allocvec(&snapshot).map_err(|reason| MachineError::InvalidSnapshot {
+    let invalid = |reason| MachineError::InvalidSnapshot {
         reason: format!("encode failed: {reason}"),
-    })
+    };
+    let bytes = postcard::to_allocvec(&snapshot).map_err(invalid)?;
+    if has_paddles {
+        postcard::to_extend(&paddles, bytes).map_err(invalid)
+    } else {
+        Ok(bytes)
+    }
 }
 
 pub(crate) fn decode<M: SmsModel>(
@@ -85,10 +106,15 @@ pub(crate) fn decode<M: SmsModel>(
     let (snapshot, rest) =
         postcard::take_from_bytes::<SmsRuntimeSnapshotV10>(bytes).map_err(invalid)?;
     debug_assert_eq!(snapshot.version, version);
-    let stereo = if version == OLDEST_VERSION {
+    let (stereo, rest) = if version == OLDEST_VERSION {
+        (None, rest)
+    } else {
+        postcard::take_from_bytes::<Option<StereoMix>>(rest).map_err(invalid)?
+    };
+    let paddles = if version <= WITHOUT_PADDLES_VERSION {
         None
     } else {
-        postcard::from_bytes::<Option<StereoMix>>(rest).map_err(invalid)?
+        Some(postcard::from_bytes::<Paddles>(rest).map_err(invalid)?)
     };
     if snapshot.model_id != runtime.model_id() {
         return Err(MachineError::InvalidSnapshot {
@@ -108,6 +134,14 @@ pub(crate) fn decode<M: SmsModel>(
         machine.cpu_mut().rehydrate_walker_sequence();
         if let Some(stereo) = stereo {
             machine.restore_stereo_mix(stereo);
+        }
+        match paddles {
+            Some(paddles) => {
+                for (port, paddle) in [1, 2].into_iter().zip(paddles) {
+                    machine.set_paddle(port, paddle);
+                }
+            }
+            None => runtime.plug_paddles(machine),
         }
     }
     runtime.set_time(MachineTime::new(snapshot.time));
